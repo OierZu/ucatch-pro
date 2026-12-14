@@ -1,0 +1,11 @@
+# Recommended on Windows: installing GDAL/rasterio/geopandas via pip often breaks.
+# conda env create -f environment.yml && conda activate ucatch && pip install -e ".[gui,dl,pdf,dev]"
+name: ucatch
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - gdal
+  - rasterio
+  - geopandas
+  - shapely
+  - pip

@@ -1,0 +1,30 @@
+# Global configuration. Experiments override it with experiments/*.yaml
+paths:
+  data_raw: data/raw
+  data_processed: data/processed
+  models_store: models_store
+  figures: reports/figures
+
+time:
+  freq: D
+  warmup_days: 365          # physical model spin-up and LSTM window
+
+physical:
+  amc: II                   # default antecedent moisture condition
+  initial_abstraction_ratio: 0.2
+  reservoir_k_days: 2.5
+
+ml:
+  random_state: 42
+  target: q_mm              # area-normalised streamflow (mm/day): essential for transfer across catchments
+  lstm_seq_len: 365
+
+validation:
+  scheme: loco_temporal     # loco | temporal | loco_temporal
+  train_period: ["1991-01-01", "2010-12-31"]
+  test_period:  ["2011-01-01", "2020-12-31"]
+
+applicability:
+  method: mahalanobis
+  warn_quantile: 0.95       # > p95 of training distances -> warning
+  block_quantile: 0.99      # > p99 -> result flagged as UNRELIABLE

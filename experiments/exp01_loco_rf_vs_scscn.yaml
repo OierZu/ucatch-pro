@@ -1,0 +1,9 @@
+# Main poster experiment. Run: python scripts/run_experiment.py experiments/exp01_loco_rf_vs_scscn.yaml
+name: exp01_loco_rf_vs_scscn
+dataset: data/processed/dataset_v1.parquet
+models: [scs_cn_regional, random_forest, xgboost, hybrid_scscn_rf]
+validation:
+  scheme: loco_temporal
+features:
+  dynamic: [precip_mm, tmean_c, pet_mm, precip_7d, precip_30d]
+  static: [area_km2, mean_elev_m, mean_slope_pct, cn_mean, forest_frac, aridity_index]

@@ -1,0 +1,88 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ucatch-pro"
+version = "0.1.0"
+description = "Streamflow estimation in ungauged catchments: SCS-CN + ML + regionalisation"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scipy>=1.11",
+    "scikit-learn>=1.4",
+    "xgboost>=2.0",
+    "matplotlib>=3.8",
+    "openpyxl>=3.1",
+    "pyyaml>=6.0",
+    "joblib>=1.3",
+]
+
+[project.optional-dependencies]
+gui = ["PySide6>=6.6"]
+gis = ["geopandas>=0.14", "rasterio>=1.3", "shapely>=2.0", "pysheds>=0.4"]
+dl = ["tensorflow>=2.16"]
+pdf = ["reportlab>=4.0"]
+dev = ["pytest>=8", "pytest-cov", "ruff", "mypy", "import-linter>=2.0", "pre-commit"]
+
+[project.scripts]
+ucatch = "ucatch.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib -q"
+markers = [
+    "slow: real model training (exclude with -m 'not slow')",
+    "gis: requires GDAL/rasterio installed",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+disallow_untyped_defs = true
+
+# ---------------------------------------------------------------------------
+# Architecture rules: `lint-imports` fails in CI if anyone breaks them.
+# ---------------------------------------------------------------------------
+[tool.importlinter]
+root_package = "ucatch"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers: gui -> services -> domain -> core"
+type = "layers"
+layers = [
+    "ucatch.gui",
+    "ucatch.services",
+    "ucatch.reporting | ucatch.project",
+    "ucatch.regional",
+    "ucatch.ml | ucatch.hydro | ucatch.gis | ucatch.data",
+    "ucatch.evaluation",
+    "ucatch.core",
+]
+
+[[tool.importlinter.contracts]]
+name = "Only the GUI may import Qt"
+type = "forbidden"
+source_modules = [
+    "ucatch.core", "ucatch.hydro", "ucatch.gis", "ucatch.data", "ucatch.ml",
+    "ucatch.regional", "ucatch.evaluation", "ucatch.reporting",
+    "ucatch.services", "ucatch.project",
+]
+forbidden_modules = ["PySide6"]
+
+[[tool.importlinter.contracts]]
+name = "Domain engines are independent of each other"
+type = "independence"
+modules = ["ucatch.hydro", "ucatch.ml", "ucatch.gis", "ucatch.data"]
