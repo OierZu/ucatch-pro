@@ -42,16 +42,14 @@ View (QtWidgets)  ->  ViewModel (QtCore.Signal, no widgets)  ->  services/  ->  
 - Hyperparameters: nested group CV (`GroupKFold` over training catchments), never on the test catchment.
 - Target in **mm/day** (flow / area): otherwise models learn catchment size, not hydrology.
 
-## 5. Suggested team split (4 people)
-| Member | Packages | First deliverable |
+## 5. Team split (2 people)
+| Member | Packages | Focus |
 |---|---|---|
-| A - GUI and integration | `gui/`, `services/`, `project/` | Navigation + results view with synthetic data |
-| B - Data and GIS | `data/`, `gis/` | Long-format dataset of N catchments in `data/processed/` + descriptors |
-| C - Physical model and regionalisation | `hydro/`, `regional/` (donors, transfer, applicability) | Regional SCS-CN evaluated with LOCO |
-| D - ML and evaluation | `ml/`, `evaluation/`, `reporting/`, `scripts/` | RF/XGB under LOCO + poster figures |
+| P1 - Hydrology and data | `data/`, `gis/`, `hydro/`, `regional/` | Dataset, SCS-CN, donors/transfer, applicability domain, poster lead |
+| P2 - ML and application | `ml/`, `evaluation/`, `reporting/`, `services/`, `gui/`, `scripts/` | ML models, validation runs, figures, GUI demo |
 
-Hybrid (`regional/hybrid.py`): C + D. The contract between members is `core/entities.py` +
-`core/protocols.py`: freeze it in week 1 and change it only through a PR reviewed by everyone.
+Hybrid (`regional/hybrid.py`): P1 + P2. The contract between members is `core/entities.py` +
+`core/protocols.py`: freeze it in week 1 and change it only through a PR reviewed by both.
 
 ## 6. Workflow
 - One branch per task (`feat/hydro-calibration`), PR to `main`, green CI required (ruff + lint-imports + pytest).

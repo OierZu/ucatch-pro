@@ -3,13 +3,21 @@
 ## 0. Assumptions (confirm before week 1)
 | Item | Assumption | Owner |
 |---|---|---|
-| Team size | 4 members (A-D, see `ARCHITECTURE.md`) | Team |
-| Poster / defence date | Mid-January 2027 (course oral exam on 2027-01-12) | **Confirm with lecturer** |
-| Study region | One region with 20-50 gauged catchments | Team decision (week 1) |
+| Team size | **2 members** (P1, P2, see `ARCHITECTURE.md`) | Confirmed |
+| Poster / defence date | Week of 2027-01-12 -> poster finished **Fri 2027-01-08** (print buffer) | Confirmed by lecturer (approx.) |
+| Poster style | Formal scientific poster, easy to present | Confirmed |
+| Study region | One region with 20-50 gauged catchments (proposed: Duero + Ebro, CAMELS-ES) | Pending team decision |
 | Compute | Laptops, CPU only | - |
 
-If the deadline is ~4 weeks away, the plan below is the realistic maximum. Anything marked
-**Stretch** is dropped first.
+With 2 people and ~4 weeks (including Christmas), the plan below is the realistic maximum.
+Anything marked **Stretch** is dropped first. GUI scope is reduced to what the demo needs.
+
+| Week | Dates | Phase |
+|---|---|---|
+| 1 | 15-21 Dec | Phase 1 - data and baselines |
+| 2 | 22-28 Dec (holidays: plan ~50 %) | Phase 2 - core experiment |
+| 3 | 29 Dec - 4 Jan | Phase 2 - core experiment + GUI demo |
+| 4 | 5-8 Jan | Phase 3 - figures, poster, rehearsal |
 
 ## 1. Key shortcut: do not build a data pipeline for the MVP
 Use a **ready-made large-sample dataset** instead of downloading CHIRPS/ERA5/NASA POWER yourselves:
@@ -31,23 +39,24 @@ et al., 2024, HESS 28:4219). Prefer Hargreaves PET from temperature (`hydro/pet.
 ### Phase 1 - Data and baselines (week 1)
 | # | Task | Package | Owner | Done when |
 |---|---|---|---|---|
-| 1.1 | Choose region and 20-50 catchments (>= 15 years of flow, < 10 % gaps) | - | All | List in `data/catchments.csv` |
-| 1.2 | Caravan/CAMELS reader -> long parquet (`date, catchment_id, forcings, q_mm`) | `data/` | B | `data/processed/dataset_v1.parquet` |
-| 1.3 | Static descriptor table (area, elevation, slope, CN, forest, aridity) | `data/`, `gis/` | B | One row per catchment |
-| 1.4 | CN per catchment from land cover + soil group (or attribute proxy) | `hydro/` | C | `cn_mean` filled |
-| 1.5 | Wire `run_experiment.py` to the real dataset | `scripts/` | D | Runs SCS-CN in LOCO |
-| 1.6 | Catchment Setup view: manual descriptors + CSV forcing upload | `gui/` | A | Demo-able |
+| 1.1 | Choose region and 20-50 catchments (>= 15 years of flow, < 10 % gaps) | - | Both | List in `data/catchments.csv` |
+| 1.2 | Caravan/CAMELS reader -> long parquet (`date, catchment_id, forcings, q_mm`) | `data/` | P1 | `data/processed/dataset_v1.parquet` |
+| 1.3 | Static descriptor table from dataset attributes (area, elevation, slope, forest, aridity) | `data/` | P1 | One row per catchment |
+| 1.4 | CN per catchment from land cover + soil group (or attribute proxy) | `hydro/` | P1 | `cn_mean` filled |
+| 1.5 | Wire `run_experiment.py` to the real dataset | `scripts/` | P2 | Runs SCS-CN in LOCO |
+| 1.6 | Catchment Setup view: manual descriptors + CSV forcing upload | `gui/` | P2 | Demo-able |
+| 1.7 | Rehearsal-ready demo script (which catchment, which clicks) drafted | - | P2 | `docs/DEMO.md` |
 
 ### Phase 2 - Core experiment (weeks 2-3) - **this is the MVP**
 | # | Task | Owner |
 |---|---|---|
-| 2.1 | Regional SCS-CN: calibrate `k` on donors, transfer by inverse-distance weighting | C |
-| 2.2 | RF + XGBoost under `loco_temporal`; nested `GroupKFold` tuning (small grid) | D |
-| 2.3 | Hybrid physics-as-feature (SCS-CN + RF) | C + D |
-| 2.4 | Applicability domain on real descriptors; KGE vs distance analysis | C |
-| 2.5 | Results view: hydrograph, FDC, metrics table, reliability banner | A |
-| 2.6 | Simulation service: "ungauged catchment" end-to-end from the GUI | A |
-| 2.7 | Export CSV / Excel / PDF | A |
+| 2.1 | Regional SCS-CN: calibrate `k` on donors, transfer by inverse-distance weighting | P1 |
+| 2.2 | RF + XGBoost under `loco_temporal`; nested `GroupKFold` tuning (small grid) | P2 |
+| 2.3 | Hybrid physics-as-feature (SCS-CN + RF) | P1 + P2 |
+| 2.4 | Applicability domain on real descriptors; KGE vs distance analysis | P1 |
+| 2.5 | Results view: hydrograph, FDC, metrics table, reliability banner | P2 |
+| 2.6 | Simulation service: "ungauged catchment" end-to-end from the GUI | P2 |
+| 2.7 | Export CSV / Excel / PDF | P2 |
 
 **MVP definition (demo for the defence):** load a catchment the models never saw, enter its
 descriptors, run SCS-CN, RF and Hybrid, see hydrographs + metrics + reliability warning, export.
@@ -55,13 +64,14 @@ descriptors, run SCS-CN, RF and Hybrid, see hydrographs + metrics + reliability 
 ### Phase 3 - Comparison and poster (week 4)
 | # | Task | Owner |
 |---|---|---|
-| 3.1 | SVR and ANN (via `sklearn.neural_network.MLPRegressor`, no TensorFlow) | D |
-| 3.2 | Generate all poster figures with `scripts/make_figures.py` | D |
-| 3.3 | Architecture diagram + GUI screenshots | A |
-| 3.4 | Poster text and layout (see `POSTER.md`) | All |
-| 3.5 | Freeze code, tag `v1.0`, PyInstaller build (**Stretch**) | A |
+| 3.1 | SVR and ANN (via `sklearn.neural_network.MLPRegressor`, no TensorFlow) | P2 |
+| 3.2 | Generate all poster figures with `scripts/make_figures.py` | P2 |
+| 3.3 | Architecture diagram + GUI screenshots | P1 |
+| 3.4 | Poster text and layout (see `POSTER.md`) | Both (P1 leads) |
+| 3.5 | Freeze code, tag `v1.0`, PyInstaller build (**Stretch**) | P2 |
 
 ### Stretch (only if Phase 2 is done early)
+- Full GUI for Dashboard, Data Management and GIS Workspace (MVP keeps them minimal).
 - LSTM (Keras) with static attributes (see section 3).
 - DEM delineation with pysheds in the GUI.
 - CHIRPS / NASA POWER readers for a truly new catchment.
