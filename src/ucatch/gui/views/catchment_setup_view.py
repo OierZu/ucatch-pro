@@ -3,10 +3,19 @@
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QWidget, QLabel, QLineEdit, QDoubleSpinBox,
-    QPushButton, QVBoxLayout, QHBoxLayout,
-    QFileDialog, QGroupBox, QFormLayout,
-    QFrame, QSizePolicy, QMessageBox,
+    QDoubleSpinBox,
+    QFileDialog,
+    QFormLayout,
+    QFrame,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QSizePolicy,
+    QVBoxLayout,
+    QWidget,
 )
 
 from ucatch.gui.viewmodels.catchment_setup_viewmodel import (

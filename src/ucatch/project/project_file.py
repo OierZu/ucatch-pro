@@ -1,9 +1,9 @@
 
 """Project format .ucp: JSON with relative paths + parameters."""
 
-from pathlib import Path
 import json
 from datetime import datetime, timezone
+from pathlib import Path
 
 PROJECT_SCHEMA_VERSION = 1
 

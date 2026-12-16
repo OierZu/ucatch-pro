@@ -2,25 +2,23 @@
 """Main application window for U-CATCH PRO."""
 
 from PySide6.QtWidgets import (
+    QFrame,
     QHBoxLayout,
-    QVBoxLayout,
     QLabel,
     QListWidget,
     QMainWindow,
     QStackedWidget,
+    QVBoxLayout,
     QWidget,
-    QFrame,
 )
-
-from ucatch.gui.viewmodels.results_viewmodel import ResultsViewModel
-from ucatch.gui.views.placeholder_view import PlaceholderView
-from ucatch.gui.views.results_view import ResultsView
 
 from ucatch.gui.viewmodels.catchment_setup_viewmodel import (
     CatchmentSetupViewModel,
 )
+from ucatch.gui.viewmodels.results_viewmodel import ResultsViewModel
 from ucatch.gui.views.catchment_setup_view import CatchmentSetupView
-
+from ucatch.gui.views.placeholder_view import PlaceholderView
+from ucatch.gui.views.results_view import ResultsView
 
 MODULES = [
     "Dashboard",

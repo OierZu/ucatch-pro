@@ -5,13 +5,13 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, Signal
 
-from ucatch.project.project_file import (
-    create_project,
-    save_project,
-    load_project,
-)
 from ucatch.gis.io_raster import validate_dem
 from ucatch.gis.io_vector import validate_boundary
+from ucatch.project.project_file import (
+    create_project,
+    load_project,
+    save_project,
+)
 
 
 class CatchmentSetupViewModel(QObject):
