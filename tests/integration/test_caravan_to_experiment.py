@@ -14,6 +14,8 @@ from ucatch.services.dataset_service import build_dataset, screen_catchments
 from ucatch.services.experiment_service import (
     applicability_by_fold,
     build_model_factories,
+    combine_reliability,
+    low_runoff_by_fold,
     run_cross_validation,
 )
 
@@ -63,7 +65,7 @@ def test_full_path_from_raw_files_to_metrics(raw, tmp_path):
     catchments = load_catchments(path)
     assert set(catchments) == set(IDS)
     static = ["area_km2", "mean_elev_m", "mean_slope_pct", "cn_mean", "forest_frac", "aridity_index"]
-    models = ["donor_climatology", "scs_cn_regional", "random_forest", "hybrid_scscn_rf"]
+    models = ["donor_climatology", "scs_cn_regional", "random_forest", "hybrid_continuous_rf"]
     factories = build_model_factories(models, ["precip_mm", "tmean_c", "pet_mm"], static,
                                       model_params={"random_forest": {"n_estimators": 10}})
     folds = list(loco_temporal(IDS, TRAIN, TEST))
@@ -74,7 +76,10 @@ def test_full_path_from_raw_files_to_metrics(raw, tmp_path):
         assert res["KGE"].notna().all()
         assert sims[IDS[0]].index[0] == pd.Timestamp(TEST[0])  # warm-up is not scored
     flags = applicability_by_fold(catchments, folds, static[:3])
-    assert set(flags["reliability"]) <= {"ok", "warning", "unreliable"}
+    dry = low_runoff_by_fold(catchments, folds, warmup_days=365)
+    combined = combine_reliability(flags, dry)
+    assert set(combined["reliability"]) <= {"ok", "warning", "unreliable"}
+    assert (combined.loc[combined["low_runoff"], "reliability"] != "ok").all()
 
 
 def test_unknown_catchment_is_rejected(raw, tmp_path):

@@ -8,14 +8,15 @@ from dataclasses import replace
 import numpy as np
 import pandas as pd
 
-from ucatch.core.entities import Catchment
+from ucatch.core.entities import Catchment, Reliability
 from ucatch.core.protocols import ProgressCallback, StreamflowModel
 from ucatch.evaluation.metrics import evaluate
 from ucatch.ml.models.base import TabularStreamflowModel
 from ucatch.ml.registry import available_models, get_builder
 from ucatch.ml.validation.splits import Fold
-from ucatch.regional.applicability import ApplicabilityDomain
+from ucatch.regional.applicability import ApplicabilityDomain, LowRunoffAlert, worst
 from ucatch.regional.baseline import DonorClimatology
+from ucatch.regional.continuous import ContinuousCache, RegionalContinuousSCSCN
 from ucatch.regional.hybrid import PhysicsAsFeatureHybrid
 from ucatch.regional.transfer import CalibrationCache, RegionalSCSCN
 
@@ -39,22 +40,29 @@ def build_model_factories(
     """Map the model names used in experiments/*.yaml to factories of untrained models."""
     params = model_params or {}
     cache: CalibrationCache = {}
+    continuous_cache: ContinuousCache = {}
 
     def physical() -> RegionalSCSCN:
         return RegionalSCSCN(cache=cache, **params.get("scs_cn_regional", {}))
+
+    def continuous() -> RegionalContinuousSCSCN:
+        return RegionalContinuousSCSCN(cache=continuous_cache, **params.get("scs_cn_continuous", {}))
 
     def tabular(name: str) -> TabularStreamflowModel:
         return get_builder(name)(list(dynamic), list(static), random_state=random_state,
                                  **params.get(name, {}))
 
-    def hybrid(ml_name: str, name: str) -> PhysicsAsFeatureHybrid:
-        return PhysicsAsFeatureHybrid(physical(), tabular(ml_name), name=name)
+    def hybrid(engine: StreamflowModel, ml_name: str, name: str) -> PhysicsAsFeatureHybrid:
+        return PhysicsAsFeatureHybrid(engine, tabular(ml_name), name=name)
 
     known: dict[str, Callable[[], StreamflowModel]] = {
         "donor_climatology": DonorClimatology,
         "scs_cn_regional": physical,
-        "hybrid_scscn_rf": lambda: hybrid("random_forest", "hybrid_scscn_rf"),
-        "hybrid_scscn_xgb": lambda: hybrid("xgboost", "hybrid_scscn_xgb"),
+        "hybrid_scscn_rf": lambda: hybrid(physical(), "random_forest", "hybrid_scscn_rf"),
+        "hybrid_scscn_xgb": lambda: hybrid(physical(), "xgboost", "hybrid_scscn_xgb"),
+        "scs_cn_continuous": continuous,
+        "hybrid_continuous_rf": lambda: hybrid(continuous(), "random_forest", "hybrid_continuous_rf"),
+        "hybrid_continuous_xgb": lambda: hybrid(continuous(), "xgboost", "hybrid_continuous_xgb"),
         **{name: (lambda name=name: tabular(name)) for name in available_models()},
     }
     unknown = sorted(set(models) - set(known))
@@ -88,6 +96,42 @@ def applicability_by_fold(catchments: dict[str, Catchment], folds: list[Fold],
         rows.append({"catchment_id": fold.test_catchment, "distance": distance,
                      "reliability": flag.value})
     return pd.DataFrame(rows)
+
+
+def low_runoff_by_fold(catchments: dict[str, Catchment], folds: list[Fold],
+                       warmup_days: int = 0) -> pd.DataFrame:
+    """Low-runoff warning of each held-out catchment, from the continuous SCS-CN of its own fold.
+
+    The training catchments are simulated with their neighbours' parameters, like the target, so
+    both sides of the comparison carry the same kind of error.
+    """
+    def runoff_ratio(flow: pd.Series, c: Catchment) -> float:
+        return float(flow.mean() / c.forcing["precip_mm"].mean())
+
+    cache: ContinuousCache = {}
+    rows = []
+    for fold in folds:
+        train = [_clip(catchments[cid], fold.train_period, keep_obs=True)
+                 for cid in fold.train_catchments]
+        target = _clip(catchments[fold.test_catchment], fold.test_period, keep_obs=False,
+                       warmup_days=warmup_days)
+        model = RegionalContinuousSCSCN(cache=cache).fit(train)
+        ratios = [runoff_ratio(q, c) for q, c in zip(model.predict_many(train), train, strict=True)]
+        ratio = runoff_ratio(model.predict(target), target)
+        flag = LowRunoffAlert().fit(pd.Series(ratios)).assess(ratio)
+        rows.append({"catchment_id": fold.test_catchment, "simulated_runoff_ratio": ratio,
+                     "low_runoff": flag is Reliability.WARNING})
+    return pd.DataFrame(rows)
+
+
+def combine_reliability(applicability: pd.DataFrame, low_runoff: pd.DataFrame) -> pd.DataFrame:
+    """Final flag: the worst of descriptor distance and low runoff."""
+    table = applicability.merge(low_runoff, on="catchment_id")
+    table["distance_flag"] = table["reliability"]
+    table["reliability"] = [
+        worst(Reliability(flag), Reliability.WARNING if low else Reliability.OK).value
+        for flag, low in zip(table["distance_flag"], table["low_runoff"], strict=True)]
+    return table
 
 
 def run_cross_validation(

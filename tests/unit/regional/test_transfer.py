@@ -6,6 +6,7 @@ import pytest
 from ucatch.hydro.calibration import calibrate
 from ucatch.hydro.model import SCSCNModel
 from ucatch.regional.baseline import DonorClimatology
+from ucatch.regional.continuous import RegionalContinuousSCSCN
 from ucatch.regional.transfer import RegionalSCSCN, inverse_distance_weights
 
 SIMILARITY = ("area_km2", "mean_elev_m", "mean_slope_pct")
@@ -43,3 +44,11 @@ def test_prediction_does_not_depend_on_target_flow(synthetic_catchments):
         blind = model.predict(replace(target, observed_q_mm=None))
         pd.testing.assert_series_equal(blind, model.predict(target))
         assert blind.notna().all()
+
+
+def test_continuous_model_batches_and_excludes_the_target(synthetic_catchments):
+    catchments = [replace(c, forcing=c.forcing.assign(pet_mm=2.0)) for c in synthetic_catchments.values()]
+    model = RegionalContinuousSCSCN(n_donors=3, similarity=SIMILARITY).fit(catchments)
+    for c, batched in zip(catchments, model.predict_many(catchments), strict=True):
+        assert c.catchment_id not in model.donor_weights(c).index
+        pd.testing.assert_series_equal(batched, model.predict(replace(c, observed_q_mm=None)))
