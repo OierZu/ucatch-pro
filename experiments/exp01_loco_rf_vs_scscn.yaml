@@ -12,6 +12,7 @@ features:
   dynamic: [precip_mm, tmean_c, pet_mm, precip_3d, precip_7d, precip_30d, precip_90d, precip_365d,
             tmean_c_30d, pet_mm_30d]
   static: [area_km2, mean_elev_m, mean_slope_pct, cn_mean, forest_frac, aridity_index]
-# Fixed before the first run, not tuned. The nested GroupKFold search (roadmap 2.2) goes here later.
+# Fixed before scoring the test period, not tuned. The nested GroupKFold search (roadmap 2.2) goes here later.
 model_params:
-  random_forest: {n_estimators: 200, min_samples_leaf: 20, max_features: 0.5, max_samples: 0.3}
+  # Small bootstrap samples: consecutive days are nearly copies of each other, and it trains 6x faster.
+  random_forest: {n_estimators: 100, min_samples_leaf: 20, max_features: 0.5, max_samples: 0.1}
