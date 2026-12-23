@@ -55,3 +55,40 @@ def metric_boxplot(cv_results: pd.DataFrame, metric: str = "KGE") -> Figure:
                tick_labels=models)
     ax.set_ylabel(f"{metric} (Leave-One-Catchment-Out)")
     return fig
+
+
+def metrics_summary_table(cv_results: pd.DataFrame,
+                          metrics: tuple[str, ...] = ("NSE", "KGE", "PBIAS", "RMSE", "MAE", "R2"),
+                          ) -> pd.DataFrame:
+    """Median [IQR] per model across held-out catchments (poster table T1)."""
+    def fmt(s: pd.Series) -> str:
+        q1, med, q3 = s.quantile([0.25, 0.5, 0.75])
+        return f"{med:.2f} [{q1:.2f}, {q3:.2f}]"
+
+    return cv_results.groupby("model")[list(metrics)].agg(fmt)
+
+
+def skill_vs_distance(cv_results: pd.DataFrame, distances: pd.Series,
+                      thresholds: tuple[float, float] | None = None, metric: str = "KGE") -> Figure:
+    """Skill of each held-out catchment against its distance to the training set (poster F8)."""
+    fig = Figure(figsize=(6, 4), layout="constrained")
+    ax = fig.add_subplot()
+    for model, group in cv_results.groupby("model"):
+        ax.scatter(distances.reindex(group["catchment_id"]).to_numpy(), group[metric], label=model, s=25)
+    if thresholds:
+        for value, style in zip(thresholds, ("--", ":"), strict=True):
+            ax.axvline(value, color="grey", linestyle=style)
+    ax.set_xlabel("Mahalanobis distance to training catchments")
+    ax.set_ylabel(f"{metric} (LOCO)")
+    ax.legend(frameon=False)
+    return fig
+
+
+def feature_importance(importances: pd.Series, top: int = 10) -> Figure:
+    """Horizontal bar chart of the top features, e.g. sklearn permutation importance (poster F9)."""
+    data = importances.sort_values().tail(top)
+    fig = Figure(figsize=(5, 4), layout="constrained")
+    ax = fig.add_subplot()
+    ax.barh(data.index, data.to_numpy())
+    ax.set_xlabel("Permutation importance")
+    return fig

@@ -27,4 +27,4 @@ python scripts/build_dataset.py       # needs the CAMELS-ES files, see docs/DATA
 python scripts/run_experiment.py experiments/exp01_loco_rf_vs_scscn.yaml
 ```
 
-Architecture and rules: see `docs/ARCHITECTURE.md`. Contribution workflow: see `CONTRIBUTING.md`.
+Architecture: `docs/ARCHITECTURE.md` · Roadmap: `docs/ROADMAP.md` · Poster plan: `docs/POSTER.md` · Workflow: `CONTRIBUTING.md`.
