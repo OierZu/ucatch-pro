@@ -1,0 +1,49 @@
+catchment_id,name,basin,area_km2,missing_train,missing_test,runoff_ratio,nested_with
+camelses_2005,OSMA,Duero,895.1,0.02,0.0,0.23,
+camelses_2012,SEPULVEDA,Duero,466.9,0.009,0.0,0.18,
+camelses_2016,PAJARES DE PEDRAZA,Duero,281.2,0.053,0.0,0.4,
+camelses_2028,SALAS DE LOS INFANTES,Duero,357.5,0.0,0.0,0.36,camelses_2030;camelses_2031
+camelses_2030,COVARRUBIAS,Duero,1204.1,0.0,0.0,0.38,camelses_2028;camelses_2031
+camelses_2031,PERAL DE ARLANZA,Duero,2406.7,0.0,0.0,0.28,camelses_2028;camelses_2030
+camelses_2041,VILLALCAZAR DE SIRGA,Duero,318.5,0.0,0.0,0.16,
+camelses_2046,AVILA,Duero,762.1,0.0,0.0,0.18,
+camelses_2047,MEDIANA DE VOLTOYA,Duero,131.1,0.0,0.0,0.19,
+camelses_2049,CABAÑES DE ESGUEVA,Duero,269.7,0.0,0.0,0.12,
+camelses_2050,SEGOVIA,Duero,245.7,0.026,0.0,0.48,camelses_2053
+camelses_2053,BERNARDOS,Duero,1449.9,0.0,0.0,0.19,camelses_2050
+camelses_2057,VILLOVELA DE PIRON,Duero,200.3,0.0,0.0,0.27,
+camelses_2082,MORALES DEL REY,Duero,636.4,0.01,0.0,0.35,camelses_2089
+camelses_2089,MORLA DE LA VALDERIA,Duero,280.9,0.0,0.0,0.55,camelses_2082
+camelses_2101,MOLINOS DE DUERO,Duero,133.3,0.0,0.0,0.63,
+camelses_2104,VILLAVERDE DE ARCAYOS,Duero,454.2,0.0,0.0,0.41,
+camelses_2126,VILLARDIGA,Duero,1327.5,0.013,0.0,0.06,
+camelses_2818,RABAL,Duero,724.8,0.053,0.0,0.42,
+camelses_9003,ANDOSILLA,Ebro,1291.1,0.033,0.0,0.35,camelses_9071
+camelses_9033,PERALTA DE ALCOFEA,Ebro,761.2,0.016,0.0,0.18,
+camelses_9040,BOLTAÑA,Ebro,624.4,0.039,0.001,0.69,
+camelses_9041,NAVARRETE DEL RIO,Ebro,377.6,0.0,0.0,0.04,
+camelses_9044,YANGUAS,Ebro,225.6,0.019,0.064,0.22,
+camelses_9061,JAVIERREGAY,Ebro,351.1,0.0,0.0,0.62,
+camelses_9062,BINIES,Ebro,162.7,0.015,0.006,0.53,
+camelses_9063,SIGÜES,Ebro,505.3,0.0,0.0,0.39,
+camelses_9064,ASPURZ,Ebro,396.7,0.028,0.0,0.48,
+camelses_9071,ESTELLA,Ebro,788.4,0.07,0.0,0.47,camelses_9003
+camelses_9073,SANGÜESA,Ebro,233.3,0.047,0.0,0.14,
+camelses_9075,BERANTEVILLA,Ebro,306.8,0.086,0.062,0.35,
+camelses_9079,URROZ,Ebro,202.7,0.002,0.002,0.58,
+camelses_9093,OÑA,Ebro,1033.2,0.015,0.0,0.14,
+camelses_9095,BARBASTRO,Ebro,331.6,0.076,0.04,0.2,
+camelses_9158,SAN MIGUEL DE PEDROSO,Ebro,190.1,0.024,0.0,0.52,
+camelses_9165,MIRANDA DE EBRO,Ebro,312.9,0.0,0.0,0.59,
+camelses_9177,BATEA,Ebro,330.4,0.035,0.0,0.12,
+camelses_9184,ATECA,Ebro,423.7,0.0,0.011,0.08,
+camelses_9187,ERLA,Ebro,262.1,0.001,0.0,0.07,
+camelses_9188,BERGUENDA,Ebro,346.3,0.028,0.012,0.33,
+camelses_9189,ORON,Ebro,216.4,0.0,0.0,0.19,
+camelses_9197,LEZA DE RIO LEZA,Ebro,283.0,0.001,0.0,0.17,
+camelses_9252,ESCALO,Ebro,441.5,0.0,0.0,0.58,
+camelses_9254,MEDINA DE POMAR,Ebro,468.1,0.006,0.001,0.38,
+camelses_9261,TRASOBARES,Ebro,120.8,0.001,0.0,0.27,
+camelses_9265,TIRVIA,Ebro,408.8,0.076,0.0,0.31,
+camelses_9271,CANFRANC ANTIGUO,Ebro,102.7,0.004,0.0,0.48,
+camelses_9321,ETXARREN,Ebro,558.3,0.002,0.001,0.79,

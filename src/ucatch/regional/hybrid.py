@@ -11,13 +11,13 @@ from dataclasses import dataclass, replace
 import pandas as pd
 
 from ucatch.core.entities import Catchment
-from ucatch.hydro.model import SCSCNModel
+from ucatch.core.protocols import StreamflowModel
 from ucatch.ml.models.base import TabularStreamflowModel
 
 
 @dataclass
 class PhysicsAsFeatureHybrid:
-    physical: SCSCNModel
+    physical: StreamflowModel
     ml: TabularStreamflowModel
     name: str = "hybrid_scscn_ml"
 
@@ -27,6 +27,7 @@ class PhysicsAsFeatureHybrid:
         return replace(c, forcing=forcing)
 
     def fit(self, catchments: list[Catchment]) -> PhysicsAsFeatureHybrid:
+        self.physical.fit(catchments)
         if "q_scscn" not in self.ml.dynamic_features:
             self.ml.dynamic_features = [*self.ml.dynamic_features, "q_scscn"]
         self.ml.fit([self._augment(c) for c in catchments])

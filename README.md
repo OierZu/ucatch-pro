@@ -23,6 +23,7 @@ pip install -e ".[gui,dl,pdf,dev]"
 ucatch                     # launch the GUI
 pytest                     # tests (no real data required)
 lint-imports               # check that nobody breaks the layers
+python scripts/build_dataset.py       # needs the CAMELS-ES files, see docs/DATA.md
 python scripts/run_experiment.py experiments/exp01_loco_rf_vs_scscn.yaml
 ```
 
