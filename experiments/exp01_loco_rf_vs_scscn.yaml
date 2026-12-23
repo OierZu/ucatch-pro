@@ -1,9 +1,17 @@
 # Main poster experiment. Run: python scripts/run_experiment.py experiments/exp01_loco_rf_vs_scscn.yaml
 name: exp01_loco_rf_vs_scscn
 dataset: data/processed/dataset_v1.parquet
-models: [scs_cn_regional, random_forest, xgboost, hybrid_scscn_rf]
+catchments: data/catchments.csv
+models: [donor_climatology, scs_cn_regional, random_forest, xgboost, hybrid_scscn_rf, hybrid_scscn_xgb]
 validation:
   scheme: loco_temporal
+  # Hydrological years. Forcings start in October 1990, so the first year is left as warm-up.
+  train_period: ["1991-10-01", "2010-09-30"]
+  test_period: ["2010-10-01", "2020-09-30"]
 features:
-  dynamic: [precip_mm, tmean_c, pet_mm, precip_7d, precip_30d]
+  dynamic: [precip_mm, tmean_c, pet_mm, precip_3d, precip_7d, precip_30d, precip_90d, precip_365d,
+            tmean_c_30d, pet_mm_30d]
   static: [area_km2, mean_elev_m, mean_slope_pct, cn_mean, forest_frac, aridity_index]
+# Fixed before the first run, not tuned. The nested GroupKFold search (roadmap 2.2) goes here later.
+model_params:
+  random_forest: {n_estimators: 200, min_samples_leaf: 20, max_features: 0.5, max_samples: 0.3}

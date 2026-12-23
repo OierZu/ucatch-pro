@@ -9,6 +9,8 @@ import pandas as pd
 AMC_DRY_MM = 35.6
 AMC_WET_MM = 53.3
 
+MAX_CN = 98.0  # impervious surfaces; upper bound when a CN factor is applied
+
 
 def cn_for_amc(cn_ii: float | np.ndarray, amc: str) -> np.ndarray:
     """Convert CN(II) to CN(I) or CN(III) (Chow et al., 1988)."""
