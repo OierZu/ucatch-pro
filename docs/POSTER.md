@@ -38,8 +38,8 @@
 | 4 | Software | Modular MVVM architecture, 8 modules, open-source stack. **F2**. One sentence on testing + enforced layer rules (shows engineering rigour). |
 | 5 | Methods | SCS-CN + linear reservoir equations; ML models; hybrid physics-as-feature; applicability domain (Mahalanobis); LOCO-temporal validation. **F3, F4**. |
 | 6 | Results | **F5, T1, F6, F7, F8, F9**. Lead with the strongest finding. |
-| 7 | Discussion & limitations | Where each model fails (low flows, arid catchments), ERA5-Land PET bias, number of catchments, no baseflow in SCS-CN. Be explicit: examiners reward honesty. |
-| 8 | Conclusions | 3 numbered take-home messages with numbers (e.g. "Hybrid improved median KGE from 0.41 to 0.63"). |
+| 7 | Discussion & limitations | Where each model fails (low flows, arid catchments), ERA5-Land PET bias, number of catchments, one lumped curve number per catchment. Be explicit: examiners reward honesty. |
+| 8 | Conclusions | 3 numbered take-home messages with numbers taken from `reports/tables/exp03_tuned_summary.csv`. |
 | - | References | 5-8 key references (SCS-CN/NEH-4, Gupta et al. 2009 KGE, Kratzert et al. 2019 & 2023, Caravan/CAMELS-ES, Breiman 2001, Chen & Guestrin 2016). |
 
 ## 3. Figures and tables U-CATCH PRO must generate
@@ -50,11 +50,11 @@
 | F2 | Layered architecture diagram + 1-2 GUI screenshots (Results view with warning banner) | It is a usable, well-engineered tool | `docs/ARCHITECTURE.md` + screenshot | Diagram: draw once |
 | F3 | Hybrid workflow diagram: forcing -> SCS-CN -> q_scscn -> ML (+ descriptors) -> Q | What is new | Drawn manually | TODO |
 | F4 | LOCO-temporal scheme (catchments x time grid, train/test colours) | Validation is honest: unseen catchment **and** period | Drawn manually or `plots.loco_scheme` | TODO |
-| F5 | **Boxplot of KGE (and NSE) per model across held-out catchments** | Main result: which model transfers best | `plots.metric_boxplot` | Implemented |
+| F5 | **Boxplot of KGE (and NSE) per model across held-out catchments** | Main result: with soil moisture and baseflow, SCS-CN transfers as well as ML; the hybrid keeps its KGE and gains NSE | `plots.metric_boxplot` | Implemented |
 | T1 | Median [IQR] of NSE, KGE, PBIAS, RMSE, MAE, R2 per model | Quantitative comparison | `plots.metrics_summary_table` | Implemented |
 | F6 | Hydrographs for 2-3 held-out catchments (best, median, worst), observed vs SCS-CN vs RF vs Hybrid, rainfall inverted on top | What the numbers mean physically | `plots.hydrograph` | Implemented |
 | F7 | Flow duration curves for the same catchments, log scale | Hybrid fixes low/high-flow bias | `plots.fdc_plot` | Implemented |
-| F8 | **KGE vs Mahalanobis distance to training set**, with p95/p99 thresholds | Skill drops when extrapolating -> the reliability warning is justified | `plots.skill_vs_distance` | Implemented |
+| F8 | **KGE vs Mahalanobis distance to training set**, coloured by the warning | Median KGE falls from about 0.58 in the closest third of the catchments to 0.39 in the farthest, but the trend is weak (Spearman -0.27, p = 0.06) and the worst failures are dry catchments, not distant ones. That is why the warning also looks at the expected runoff | `plots.skill_vs_distance` | Implemented |
 | F9 | Permutation importance (RF/XGB), top 10 features | Which descriptors drive transfer (physical interpretability) | `plots.feature_importance` | Implemented |
 
 F5 + F8 are the two figures that make the poster stand out: one answers "which model?", the other

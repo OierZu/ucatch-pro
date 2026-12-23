@@ -13,12 +13,13 @@ import pandas as pd
 from ucatch.core.entities import Catchment
 from ucatch.core.protocols import StreamflowModel
 from ucatch.ml.models.base import TabularStreamflowModel
+from ucatch.ml.tuning import TunedTabularModel
 
 
 @dataclass
 class PhysicsAsFeatureHybrid:
     physical: StreamflowModel
-    ml: TabularStreamflowModel
+    ml: TabularStreamflowModel | TunedTabularModel
     name: str = "hybrid_scscn_ml"
 
     def _augment(self, catchments: list[Catchment]) -> list[Catchment]:
