@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import replace
+from functools import partial
 
 import numpy as np
 import pandas as pd
@@ -13,6 +14,7 @@ from ucatch.core.protocols import ProgressCallback, StreamflowModel
 from ucatch.evaluation.metrics import evaluate
 from ucatch.ml.models.base import TabularStreamflowModel
 from ucatch.ml.registry import available_models, get_builder
+from ucatch.ml.tuning import TunedTabularModel
 from ucatch.ml.validation.splits import Fold
 from ucatch.regional.applicability import ApplicabilityDomain, LowRunoffAlert, worst
 from ucatch.regional.baseline import DonorClimatology
@@ -33,11 +35,23 @@ def _clip(c: Catchment, period: tuple[str, str] | None, keep_obs: bool,
     return replace(c, forcing=forcing, observed_q_mm=obs)
 
 
+def _build(name: str, dynamic: list[str], static: list[str], random_state: int,
+           **params: object) -> TabularStreamflowModel:
+    """Module-level, so that joblib can send it to other processes."""
+    return get_builder(name)(list(dynamic), list(static), random_state=random_state, **params)
+
+
 def build_model_factories(
     models: list[str], dynamic: list[str], static: list[str], random_state: int = 42,
     model_params: dict[str, dict[str, object]] | None = None,
+    tuning: dict[str, dict[str, object]] | None = None,
+    groups: Mapping[str, str] | None = None,
 ) -> dict[str, Callable[[], StreamflowModel]]:
-    """Map the model names used in experiments/*.yaml to factories of untrained models."""
+    """Map the model names used in experiments/*.yaml to factories of untrained models.
+
+    `tuning` holds one entry per tabular model: its `grid` and, if needed, the other options of
+    TunedTabularModel. Models with an entry are tuned inside every fold, also within a hybrid.
+    """
     params = model_params or {}
     cache: CalibrationCache = {}
     continuous_cache: ContinuousCache = {}
@@ -48,7 +62,11 @@ def build_model_factories(
     def continuous() -> RegionalContinuousSCSCN:
         return RegionalContinuousSCSCN(cache=continuous_cache, **params.get("scs_cn_continuous", {}))
 
-    def tabular(name: str) -> TabularStreamflowModel:
+    def tabular(name: str) -> TabularStreamflowModel | TunedTabularModel:
+        if tuning and name in tuning:
+            return TunedTabularModel(name, partial(_build, name, static=list(static),
+                                                   random_state=random_state, **params.get(name, {})),
+                                     dynamic_features=list(dynamic), groups=groups or {}, **tuning[name])
         return get_builder(name)(list(dynamic), list(static), random_state=random_state,
                                  **params.get(name, {}))
 
@@ -141,13 +159,14 @@ def run_cross_validation(
     progress: ProgressCallback | None = None,
     warmup_days: int = 0,
     simulations: dict[str, pd.Series] | None = None,
+    on_fitted: Callable[[Fold, StreamflowModel], None] | None = None,
 ) -> pd.DataFrame:
     """Return one row per (fold, test catchment) with all metrics.
 
     The test catchment reaches the model WITHOUT observed flow, so it cannot be used by mistake.
     With warmup_days > 0 it also gets the forcings before the test period, to spin up the
     physical model; those days are not scored. Pass a dict as `simulations` to collect the
-    simulated series by catchment.
+    simulated series by catchment, and `on_fitted` to inspect each fold's trained model.
     """
     rows = []
     for i, fold in enumerate(folds):
@@ -157,6 +176,8 @@ def run_cross_validation(
         target_blind = _clip(target_full, fold.test_period, keep_obs=False, warmup_days=warmup_days)
 
         model = model_factory().fit(train)  # fresh model for every fold
+        if on_fitted:
+            on_fitted(fold, model)
         sim = model.predict(target_blind)
         if fold.test_period:
             sim = sim.loc[fold.test_period[0]:fold.test_period[1]]

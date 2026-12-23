@@ -46,14 +46,24 @@ def fdc_plot(obs: pd.Series | None, sims: dict[str, pd.Series]) -> Figure:
     return fig
 
 
-def metric_boxplot(cv_results: pd.DataFrame, metric: str = "KGE") -> Figure:
-    """Distribution of the LOCO metric per model: the key poster figure."""
-    fig = Figure(figsize=(6, 4), layout="constrained")
+def metric_boxplot(cv_results: pd.DataFrame, metric: str = "KGE", floor: float = -1.0) -> Figure:
+    """Distribution of the LOCO metric per model, best median on top: the key poster figure.
+
+    The axis stops at `floor`; catchments below it are counted next to the box instead of
+    squeezing the rest of the figure.
+    """
+    groups = {m: g[metric].dropna() for m, g in cv_results.groupby("model")}
+    models = sorted(groups, key=lambda m: groups[m].median())
+    fig = Figure(figsize=(7, 0.5 * len(models) + 1.2), layout="constrained")
     ax = fig.add_subplot()
-    models = sorted(cv_results["model"].unique())
-    ax.boxplot([cv_results.loc[cv_results["model"] == m, metric] for m in models],
-               tick_labels=models)
-    ax.set_ylabel(f"{metric} (Leave-One-Catchment-Out)")
+    ax.boxplot([groups[m] for m in models], orientation="horizontal", tick_labels=models)
+    lowest = min(g.min() for g in groups.values())
+    if lowest < floor:
+        ax.set_xlim(floor, 1.0)
+        for y, m in enumerate(models, start=1):
+            if hidden := int((groups[m] < floor).sum()):
+                ax.text(floor + 0.02, y + 0.28, f"{hidden} below {floor:g}", fontsize=8, color="dimgrey")
+    ax.set_xlabel(f"{metric} (Leave-One-Catchment-Out)")
     return fig
 
 
@@ -68,19 +78,29 @@ def metrics_summary_table(cv_results: pd.DataFrame,
     return cv_results.groupby("model")[list(metrics)].agg(fmt)
 
 
-def skill_vs_distance(cv_results: pd.DataFrame, distances: pd.Series,
-                      thresholds: tuple[float, float] | None = None, metric: str = "KGE") -> Figure:
-    """Skill of each held-out catchment against its distance to the training set (poster F8)."""
+def skill_vs_distance(cv_results: pd.DataFrame, model: str, metric: str = "KGE",
+                      floor: float = -1.0) -> Figure:
+    """Skill of each held-out catchment against its distance to the training set (poster F8).
+
+    cv_results is the table written by scripts/run_experiment.py. The steps are the median of each
+    third of the catchments by distance. Values below `floor` are drawn on it as triangles.
+    """
+    data = cv_results[cv_results["model"] == model]
     fig = Figure(figsize=(6, 4), layout="constrained")
     ax = fig.add_subplot()
-    for model, group in cv_results.groupby("model"):
-        ax.scatter(distances.reindex(group["catchment_id"]).to_numpy(), group[metric], label=model, s=25)
-    if thresholds:
-        for value, style in zip(thresholds, ("--", ":"), strict=True):
-            ax.axvline(value, color="grey", linestyle=style)
+    flagged = data["reliability"] != "ok"
+    for mask, colour, label in ((~flagged, "#0072B2", "No warning"), (flagged, "#D55E00", "Warning")):
+        for below, marker in ((False, "o"), (True, "v")):
+            part = data[mask & ((data[metric] < floor) == below)]
+            ax.scatter(part["distance"], part[metric].clip(lower=floor), color=colour, marker=marker,
+                       s=28, label=None if below else label, zorder=3)
+    for i, (_, third) in enumerate(data.groupby(pd.qcut(data["distance"], 3), observed=True)):
+        ax.hlines(third[metric].median(), third["distance"].min(), third["distance"].max(),
+                  color="black", lw=2, label="Median of each third" if i == 0 else None)
+    ax.axhline(0, color="lightgrey", lw=0.8, zorder=0)
     ax.set_xlabel("Mahalanobis distance to training catchments")
     ax.set_ylabel(f"{metric} (LOCO)")
-    ax.legend(frameon=False)
+    fig.legend(loc="outside upper center", ncols=3, frameon=False)
     return fig
 
 

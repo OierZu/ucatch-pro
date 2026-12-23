@@ -3,7 +3,8 @@
 Usage: python scripts/run_experiment.py experiments/exp01_loco_rf_vs_scscn.yaml
 
 Writes <name>_metrics.csv (one row per model and held-out catchment), <name>_summary.csv
-(median and quartiles) and <name>_simulations.parquet (daily series, not committed).
+(median and quartiles), <name>_simulations.parquet (daily series, not committed) and, if
+something was tuned, <name>_tuning.csv (parameters chosen in each fold).
 """
 
 from __future__ import annotations
@@ -16,9 +17,10 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
+from ucatch.core.protocols import StreamflowModel
 from ucatch.data.dataset_builder import load_benchmark, load_catchments
 from ucatch.ml.features import derive_features
-from ucatch.ml.validation.splits import loco_temporal
+from ucatch.ml.validation.splits import Fold, loco_temporal
 from ucatch.services.experiment_service import (
     applicability_by_fold,
     build_model_factories,
@@ -35,6 +37,11 @@ TABLES = Path("reports/tables")
 def read_nested(path: Path) -> dict[str, set[str]]:
     column = pd.read_csv(path, index_col="catchment_id")["nested_with"].dropna()
     return {cid: set(ids.split(";")) for cid, ids in column.items()}
+
+
+def related_groups(nested: dict[str, set[str]]) -> dict[str, str]:
+    """Label shared by the catchments of one river, to keep them in the same inner fold."""
+    return {cid: min({cid} | relatives) for cid, relatives in nested.items()}
 
 
 def summarise(metrics: pd.DataFrame) -> pd.DataFrame:
@@ -57,15 +64,25 @@ def main(config_path: str) -> None:
     dataset = Path(cfg["dataset"])
     catchments = {cid: replace(c, forcing=derive_features(c.forcing, dynamic))
                   for cid, c in load_catchments(dataset).items()}
-    folds = list(loco_temporal(list(catchments), train, test, read_nested(Path(cfg["catchments"]))))
+    nested = read_nested(Path(cfg["catchments"]))
+    folds = list(loco_temporal(list(catchments), train, test, nested))
     factories = build_model_factories(cfg["models"], dynamic, static, defaults["ml"]["random_state"],
-                                      cfg.get("model_params"))
+                                      cfg.get("model_params"), cfg.get("tuning"), related_groups(nested))
     TABLES.mkdir(parents=True, exist_ok=True)
 
-    results, series = [], []
+    results, series, chosen = [], [], []
+
+    def record_parameters(fold: Fold, model: StreamflowModel) -> None:
+        tuned = getattr(model, "ml", model)
+        if getattr(tuned, "best_params", None):
+            chosen.append({"model": model.name, "catchment_id": fold.test_catchment,
+                           "inner_median_kge": tuned.search_results["median_kge"].max(),
+                           **tuned.best_params})
+
     for name, factory in factories.items():
         started, simulations = time.time(), {}
         results.append(run_cross_validation(factory, catchments, folds, simulations=simulations,
+                                            on_fitted=record_parameters,
                                             warmup_days=defaults["time"]["warmup_days"]))
         series.append(pd.concat(simulations, names=["catchment_id", "date"]).rename(name))
         print(f"{name}: median KGE {results[-1]['KGE'].median():.2f}, {time.time() - started:.0f} s",
@@ -83,6 +100,8 @@ def main(config_path: str) -> None:
     summary = summarise(metrics)
     metrics.round(4).to_csv(TABLES / f"{cfg['name']}_metrics.csv", index=False)
     summary.round(3).to_csv(TABLES / f"{cfg['name']}_summary.csv")
+    if chosen:
+        pd.DataFrame(chosen).round(4).to_csv(TABLES / f"{cfg['name']}_tuning.csv", index=False)
     pd.concat(series, axis=1).to_parquet(TABLES / f"{cfg['name']}_simulations.parquet")
     print(summary[["KGE_q25", "KGE_q50", "KGE_q75", "NSE_q50", "PBIAS_q50"]].round(2).to_string())
 
