@@ -21,17 +21,20 @@ class PhysicsAsFeatureHybrid:
     ml: TabularStreamflowModel
     name: str = "hybrid_scscn_ml"
 
-    def _augment(self, c: Catchment) -> Catchment:
-        forcing = c.forcing.copy()
-        forcing["q_scscn"] = self.physical.predict(c)
-        return replace(c, forcing=forcing)
+    def _augment(self, catchments: list[Catchment]) -> list[Catchment]:
+        if hasattr(self.physical, "predict_many"):
+            flows = self.physical.predict_many(catchments)
+        else:
+            flows = [self.physical.predict(c) for c in catchments]
+        return [replace(c, forcing=c.forcing.assign(q_scscn=q))
+                for c, q in zip(catchments, flows, strict=True)]
 
     def fit(self, catchments: list[Catchment]) -> PhysicsAsFeatureHybrid:
         self.physical.fit(catchments)
         if "q_scscn" not in self.ml.dynamic_features:
             self.ml.dynamic_features = [*self.ml.dynamic_features, "q_scscn"]
-        self.ml.fit([self._augment(c) for c in catchments])
+        self.ml.fit(self._augment(catchments))
         return self
 
     def predict(self, catchment: Catchment) -> pd.Series:
-        return self.ml.predict(self._augment(catchment)).rename(self.name)
+        return self.ml.predict(self._augment([catchment])[0]).rename(self.name)

@@ -1,0 +1,18 @@
+# Same folds, features and settings as exp01, with the continuous SCS-CN. Choices were made in exp02_dev.
+name: exp02_soil_moisture
+dataset: data/processed/dataset_v1.parquet
+catchments: data/catchments.csv
+models: [donor_climatology, scs_cn_regional, scs_cn_continuous, random_forest, xgboost, hybrid_continuous_rf, hybrid_continuous_xgb]
+validation:
+  scheme: loco_temporal
+  # Hydrological years. Forcings start in October 1990, so the first year is left as warm-up.
+  train_period: ["1991-10-01", "2010-09-30"]
+  test_period: ["2010-10-01", "2020-09-30"]
+features:
+  dynamic: [precip_mm, tmean_c, pet_mm, precip_3d, precip_7d, precip_30d, precip_90d, precip_365d,
+            tmean_c_30d, pet_mm_30d]
+  static: [area_km2, mean_elev_m, mean_slope_pct, cn_mean, forest_frac, aridity_index]
+# Fixed before scoring the test period, not tuned. The nested GroupKFold search (roadmap 2.2) goes here later.
+model_params:
+  # Small bootstrap samples: consecutive days are nearly copies of each other, and it trains 6x faster.
+  random_forest: {n_estimators: 100, min_samples_leaf: 20, max_features: 0.5, max_samples: 0.1}

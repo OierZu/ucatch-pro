@@ -23,6 +23,13 @@ def inverse_distance_weights(distances: pd.Series, power: float = 1.0) -> pd.Ser
     return raw / raw.sum()
 
 
+def similarity_vector(c: Catchment, similarity: tuple[str, ...]) -> pd.Series:
+    values = pd.Series(c.descriptors.as_dict())[list(similarity)]
+    if "area_km2" in values:
+        values["area_km2"] = np.log10(values["area_km2"])  # areas span orders of magnitude
+    return values
+
+
 @dataclass
 class RegionalSCSCN:
     """SCS-CN for ungauged catchments.
@@ -50,22 +57,17 @@ class RegionalSCSCN:
             if key not in self.cache:
                 self.cache[key] = calibrate(c, self.ia_ratio, self.dynamic_amc)
             parameters[c.catchment_id] = vars(self.cache[key])
-            descriptors[c.catchment_id] = self._similarity_vector(c)
+            descriptors[c.catchment_id] = similarity_vector(c, self.similarity)
         self._parameters = pd.DataFrame(parameters).T
         self._descriptors = pd.DataFrame(descriptors).T
         return self
-
-    def _similarity_vector(self, c: Catchment) -> pd.Series:
-        values = pd.Series(c.descriptors.as_dict())[list(self.similarity)]
-        values["area_km2"] = np.log10(values["area_km2"])  # areas span orders of magnitude
-        return values
 
     def transfer(self, catchment: Catchment) -> SCSCNParameters:
         """Inverse-distance weighted mean over the most similar donors (geometric for k)."""
         if self._parameters is None:
             raise RuntimeError("Call fit() before predict()")
         candidates = self._descriptors.drop(index=catchment.catchment_id, errors="ignore")
-        donors = rank_donors(self._similarity_vector(catchment), candidates, self.n_donors)
+        donors = rank_donors(similarity_vector(catchment, self.similarity), candidates, self.n_donors)
         weights = inverse_distance_weights(donors)
         chosen = self._parameters.loc[donors.index]
         return SCSCNParameters(

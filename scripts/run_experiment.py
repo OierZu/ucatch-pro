@@ -22,7 +22,9 @@ from ucatch.ml.validation.splits import loco_temporal
 from ucatch.services.experiment_service import (
     applicability_by_fold,
     build_model_factories,
+    combine_reliability,
     evaluate_benchmark,
+    low_runoff_by_fold,
     run_cross_validation,
 )
 
@@ -75,7 +77,9 @@ def main(config_path: str) -> None:
     applicability = applicability_by_fold(catchments, folds, static,
                                           defaults["applicability"]["warn_quantile"],
                                           defaults["applicability"]["block_quantile"])
-    metrics = pd.concat(results).merge(applicability, on="catchment_id")
+    reliability = combine_reliability(
+        applicability, low_runoff_by_fold(catchments, folds, defaults["time"]["warmup_days"]))
+    metrics = pd.concat(results).merge(reliability, on="catchment_id")
     summary = summarise(metrics)
     metrics.round(4).to_csv(TABLES / f"{cfg['name']}_metrics.csv", index=False)
     summary.round(3).to_csv(TABLES / f"{cfg['name']}_summary.csv")

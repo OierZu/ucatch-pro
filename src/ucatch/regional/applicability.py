@@ -55,3 +55,31 @@ class ApplicabilityDomain:
         if d > warn:
             return Reliability.WARNING, d
         return Reliability.OK, d
+
+
+@dataclass
+class LowRunoffAlert:
+    """Warns when the target is expected to be drier than most training catchments.
+
+    With little flow a small error in mm is a large relative error, and distance in descriptor
+    space does not see that. The signal is the simulated runoff ratio (mean flow / mean rainfall)
+    of the physical model, so it needs no observed flow. The default quantile was chosen on
+    1991-2010, where it caught 4 of the 5 catchments in which Random Forest failed (KGE < 0).
+    """
+
+    quantile: float = 1 / 3
+    threshold: float | None = None
+
+    def fit(self, simulated_runoff_ratios: pd.Series) -> LowRunoffAlert:
+        """Ratios of the training catchments, simulated as if each one were ungauged."""
+        self.threshold = float(simulated_runoff_ratios.quantile(self.quantile))
+        return self
+
+    def assess(self, simulated_runoff_ratio: float) -> Reliability:
+        if self.threshold is None:
+            raise RuntimeError("Call fit() before assess()")
+        return Reliability.WARNING if simulated_runoff_ratio < self.threshold else Reliability.OK
+
+
+def worst(*flags: Reliability) -> Reliability:
+    return max(flags, key=[Reliability.OK, Reliability.WARNING, Reliability.UNRELIABLE].index)
