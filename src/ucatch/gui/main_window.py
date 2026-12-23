@@ -169,14 +169,13 @@ class MainWindow(QMainWindow):
         for name in MODULES:
 
             if name == "Catchment Setup":
-                vm = CatchmentSetupViewModel()
-                view = CatchmentSetupView(vm)
+                self._setup_vm = CatchmentSetupViewModel()
+                view = CatchmentSetupView(self._setup_vm)
                 self._stack.addWidget(view)
 
             elif name == "Simulation & Results":
-                self._stack.addWidget(
-                    ResultsView(ResultsViewModel())
-                )
+                self._results_view = ResultsView(ResultsViewModel())
+                self._stack.addWidget(self._results_view)
 
             else:
                 self._stack.addWidget(PlaceholderView(name))
@@ -184,6 +183,7 @@ class MainWindow(QMainWindow):
         self._nav.currentRowChanged.connect(
             self._stack.setCurrentIndex
         )
+        self._nav.currentRowChanged.connect(self._open_module)
 
         self._nav.setCurrentRow(0)
 
@@ -193,3 +193,8 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
 
         self.statusBar().showMessage("Ready | U-CATCH PRO")
+
+    def _open_module(self, row):
+        """The simulation starts from the project created in Catchment Setup, if there is one."""
+        if MODULES[row] == "Simulation & Results":
+            self._results_view.use_project(self._setup_vm.project)

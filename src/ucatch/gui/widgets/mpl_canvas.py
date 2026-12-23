@@ -20,6 +20,7 @@ class MplCanvas(QWidget):
             if w is not None:
                 self._layout.removeWidget(w)
                 w.deleteLater()
+        fig.set_dpi(self.logicalDpiX())  # screen resolution, whatever matplotlibrc says
         self._canvas = FigureCanvasQTAgg(fig)
         self._toolbar = NavigationToolbar2QT(self._canvas, self)
         self._layout.addWidget(self._toolbar)
