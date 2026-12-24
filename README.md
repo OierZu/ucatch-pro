@@ -27,4 +27,17 @@ python scripts/build_dataset.py       # needs the CAMELS-ES files, see docs/DATA
 python scripts/run_experiment.py experiments/exp01_loco_rf_vs_scscn.yaml
 ```
 
+### Simulating a catchment
+
+Open *Simulation & Results* in the app. It needs `data/processed/dataset_v1.parquet`, so run
+`scripts/build_dataset.py` once before. There are two kinds of target:
+
+- **A gauged catchment, treated as ungauged.** It leaves the training set together with any catchment
+  nested with it, and its observed flow only scores the result. The numbers match `reports/tables/`.
+- **A new catchment.** Type its descriptors and choose a daily CSV or Excel file with `date`, `precip_mm`,
+  `tmean_c`, and either `pet_mm` or `tmin_c` and `tmax_c`. The first year is used as warm-up.
+
+The first run calibrates the donor catchments and takes about a minute. After that it is around 15 seconds,
+because the calibrations are kept in `models_store/`. Results can be exported to CSV, Excel or PDF.
+
 Architecture: `docs/ARCHITECTURE.md` · Roadmap: `docs/ROADMAP.md` · Poster plan: `docs/POSTER.md` · Workflow: `CONTRIBUTING.md`.
