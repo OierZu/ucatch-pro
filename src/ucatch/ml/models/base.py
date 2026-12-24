@@ -25,7 +25,7 @@ class TabularStreamflowModel:
     static_features: list[str]
     pipeline: Pipeline | None = field(default=None, init=False)
 
-    def _design_matrix(self, c: Catchment) -> pd.DataFrame:
+    def design_matrix(self, c: Catchment) -> pd.DataFrame:
         x = c.forcing[self.dynamic_features].copy()
         static = c.descriptors.as_dict()
         for f in self.static_features:
@@ -37,7 +37,7 @@ class TabularStreamflowModel:
         for c in catchments:
             if not c.is_gauged:
                 continue
-            x = self._design_matrix(c)
+            x = self.design_matrix(c)
             y = c.observed_q_mm.reindex(x.index)
             mask = x.notna().all(axis=1) & y.notna()
             xs.append(x[mask])
@@ -49,6 +49,6 @@ class TabularStreamflowModel:
     def predict(self, catchment: Catchment) -> pd.Series:
         if self.pipeline is None:
             raise RuntimeError("Model not trained")
-        x = self._design_matrix(catchment).ffill().fillna(0.0)
+        x = self.design_matrix(catchment).ffill().fillna(0.0)
         pred = self.pipeline.predict(x).clip(min=0.0)
         return pd.Series(pred, index=x.index, name=self.name)
