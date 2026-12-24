@@ -5,12 +5,18 @@ The same function feeds the GUI canvas and the poster figures (scripts/make_figu
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.dates import ConciseDateFormatter
 from matplotlib.figure import Figure
+from matplotlib.patches import Patch
 
 from ucatch.evaluation.fdc import flow_duration_curve
+
+if TYPE_CHECKING:
+    from geopandas import GeoDataFrame
 
 # A model keeps its colour in every figure, whatever else is plotted next to it.
 MODEL_STYLE = {
@@ -19,8 +25,19 @@ MODEL_STYLE = {
     "hybrid_continuous_rf": ("Hybrid SCS-CN + RF", "#00b894"),
     "xgboost": ("XGBoost", "#f2a600"),
     "hybrid_continuous_xgb": ("Hybrid SCS-CN + XGB", "#ee7fac"),
+    "svr": ("SVR", "#008a17"),
+    "ann": ("Neural network", "#6a4ce2"),
+    "efas_v5": ("EFASv5 (reference)", "#9a9a9a"),
+}
+FEATURE_LABELS = {
+    "q_scscn": "SCS-CN flow", "precip_mm": "Rain today", "tmean_c": "Temperature", "pet_mm": "PET",
+    "tmean_c_30d": "Temperature, 30 days", "pet_mm_30d": "PET, 30 days",
+    **{f"precip_{n}d": f"Rain, {n} days" for n in (3, 7, 30, 90, 365)},
+    "area_km2": "Area", "mean_elev_m": "Elevation", "mean_slope_pct": "Slope", "cn_mean": "Curve number",
+    "forest_frac": "Forest fraction", "aridity_index": "Aridity index",
 }
 INK, MUTED, GRID = "#191919", "#666666", "#e3e3e3"
+OK_COLOUR, ALERT_COLOUR = "#0072B2", "#D55E00"
 
 
 def model_label(name: str) -> str:
@@ -103,14 +120,19 @@ def metric_boxplot(cv_results: pd.DataFrame, metric: str = "KGE", floor: float =
     models = sorted(groups, key=lambda m: groups[m].median())
     fig = Figure(figsize=(7, 0.5 * len(models) + 1.2), layout="constrained")
     ax = fig.add_subplot()
-    ax.boxplot([groups[m] for m in models], orientation="horizontal", tick_labels=models)
+    boxes = ax.boxplot([groups[m] for m in models], orientation="horizontal", patch_artist=True,
+                       tick_labels=[model_label(m) for m in models], widths=0.55,
+                       medianprops={"color": INK, "lw": 2}, flierprops={"markersize": 4})
+    for box, m in zip(boxes["boxes"], models, strict=True):
+        box.set(facecolor=MODEL_STYLE.get(m, (m, "white"))[1], alpha=0.55)
     lowest = min(g.min() for g in groups.values())
     if lowest < floor:
         ax.set_xlim(floor, 1.0)
         for y, m in enumerate(models, start=1):
             if hidden := int((groups[m] < floor).sum()):
-                ax.text(floor + 0.02, y + 0.28, f"{hidden} below {floor:g}", fontsize=8, color="dimgrey")
-    ax.set_xlabel(f"{metric} (Leave-One-Catchment-Out)")
+                ax.text(floor + 0.02, y + 0.28, f"{hidden} below {floor:g}", fontsize=8, color=MUTED)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.set_xlabel(f"{metric} in held-out catchments, LOCO-temporal (n = {len(groups[models[0]])})")
     return fig
 
 
@@ -136,7 +158,7 @@ def skill_vs_distance(cv_results: pd.DataFrame, model: str, metric: str = "KGE",
     fig = Figure(figsize=(6, 4), layout="constrained")
     ax = fig.add_subplot()
     flagged = data["reliability"] != "ok"
-    for mask, colour, label in ((~flagged, "#0072B2", "No warning"), (flagged, "#D55E00", "Warning")):
+    for mask, colour, label in ((~flagged, OK_COLOUR, "No warning"), (flagged, ALERT_COLOUR, "Warning")):
         for below, marker in ((False, "o"), (True, "v")):
             part = data[mask & ((data[metric] < floor) == below)]
             ax.scatter(part["distance"], part[metric].clip(lower=floor), color=colour, marker=marker,
@@ -156,6 +178,63 @@ def feature_importance(importances: pd.Series, top: int = 10) -> Figure:
     data = importances.sort_values().tail(top)
     fig = Figure(figsize=(5, 4), layout="constrained")
     ax = fig.add_subplot()
-    ax.barh(data.index, data.to_numpy())
-    ax.set_xlabel("Permutation importance")
+    ax.barh([FEATURE_LABELS.get(f, f) for f in data.index], data.to_numpy(), color=OK_COLOUR, height=0.6)
+    ax.set_xlabel("Drop in R2 when the feature is shuffled")
+    ax.spines[["top", "right"]].set_visible(False)
+    return fig
+
+
+def skill_map(boundaries: GeoDataFrame, skill: pd.Series, metric: str = "KGE") -> Figure:
+    """Held-out catchments coloured by their skill (poster F1).
+
+    `boundaries` is indexed by catchment_id, in degrees. Those without a value in `skill` are drawn
+    in grey, as background. Skill below 0 has its own colour because it means failure.
+    """
+    fig = Figure(figsize=(9, 4.6), layout="constrained")
+    ax = fig.add_subplot()
+    shapes = boundaries.join(skill.rename("skill"))
+    # Largest first, so that a nested catchment stays visible on top of the one that contains it.
+    shapes = shapes.loc[shapes.to_crs("EPSG:3035").area.sort_values(ascending=False).index]
+    shapes[shapes["skill"].isna()].plot(ax=ax, color="#ececec", edgecolor="white", lw=0.3)
+    shapes[shapes["skill"] < 0].plot(ax=ax, color=ALERT_COLOUR, edgecolor="white", lw=0.4)
+    shapes[shapes["skill"] >= 0].plot(ax=ax, column="skill", cmap="Blues", vmin=-0.2, vmax=0.9,
+                                      edgecolor="white", lw=0.4, legend=True,
+                                      legend_kwds={"label": metric, "shrink": 0.8,
+                                                   "boundaries": [0, 0.2, 0.4, 0.6, 0.8, 0.9],
+                                                   "ticks": [0, 0.2, 0.4, 0.6, 0.8]})
+    west, south, east, north = shapes[shapes["skill"].notna()].total_bounds
+    ax.set_xlim(west - 0.4, east + 0.4)
+    ax.set_ylim(south - 0.9, north + 0.4)  # room for the legend
+    ax.set_xlabel("Longitude (degrees)")
+    ax.set_ylabel("Latitude (degrees)")
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(handles=[Patch(color=ALERT_COLOUR, label=f"{metric} below 0"),
+                       Patch(color="#ececec", label="CAMELS-ES, not used")],
+              loc="lower left", ncols=2, edgecolor="none", framealpha=0.9)
+    return fig
+
+
+def loco_scheme(train_period: tuple[str, str], test_period: tuple[str, str],
+                n_catchments: int, shown: int = 6) -> Figure:
+    """Which data each fold uses: unseen catchment and unseen period (poster F4)."""
+    fig = Figure(figsize=(7, 3.2), layout="constrained")
+    ax = fig.add_subplot()
+    start, middle, end = (pd.Timestamp(d).year + pd.Timestamp(d).day_of_year / 365
+                          for d in (train_period[0], test_period[0], test_period[1]))
+    held_out = shown // 2
+    for row in range(shown):
+        target = row == held_out
+        ax.barh(row, middle - start, left=start, height=0.75, color="#ececec" if target else OK_COLOUR)
+        ax.barh(row, end - middle, left=middle, height=0.75, color=ALERT_COLOUR if target else "#ececec",
+                edgecolor="white")
+    labels = [f"Catchment {i + 1}" for i in range(shown - 1)] + [f"Catchment {n_catchments}"]
+    labels[held_out], labels[-2] = "Held out", "..."
+    ax.set_yticks(range(shown), labels)
+    ax.invert_yaxis()
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlabel(f"Hydrological year. Repeated {n_catchments} times, once per catchment")
+    fig.legend(handles=[Patch(color=OK_COLOUR, label="Training"), Patch(color=ALERT_COLOUR, label="Test"),
+                        Patch(color="#ececec", label="Not used")],
+               loc="outside upper center", ncols=3, frameon=False)
     return fig

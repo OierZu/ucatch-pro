@@ -8,6 +8,8 @@ from functools import partial
 
 import numpy as np
 import pandas as pd
+from sklearn.inspection import permutation_importance
+from sklearn.model_selection import GroupKFold
 
 from ucatch.core.entities import Catchment, Reliability
 from ucatch.core.protocols import ProgressCallback, StreamflowModel
@@ -150,6 +152,32 @@ def combine_reliability(applicability: pd.DataFrame, low_runoff: pd.DataFrame) -
         worst(Reliability(flag), Reliability.WARNING if low else Reliability.OK).value
         for flag, low in zip(table["distance_flag"], table["low_runoff"], strict=True)]
     return table
+
+
+def feature_importance_by_group(
+    hybrid_factory: Callable[[], PhysicsAsFeatureHybrid], catchments: dict[str, Catchment],
+    groups: Mapping[str, str], train_period: tuple[str, str], test_period: tuple[str, str],
+    n_splits: int = 6, n_repeats: int = 3, random_state: int = 42,
+) -> pd.Series:
+    """Mean drop in R2 when one feature is shuffled, on unseen catchments and period.
+
+    A handful of spatial folds instead of a full LOCO: shuffling a static descriptor only means
+    something when several catchments are tested at once.
+    """
+    ids = list(catchments)
+    labels = [groups.get(cid, cid) for cid in ids]
+    drops = []
+    for inside, outside in GroupKFold(n_splits).split(ids, groups=labels):
+        model = hybrid_factory().fit([_clip(catchments[ids[i]], train_period, keep_obs=True)
+                                      for i in inside])
+        test = model.augment([_clip(catchments[ids[i]], test_period, keep_obs=True) for i in outside])
+        x = pd.concat([model.ml.design_matrix(c) for c in test])
+        y = pd.concat([c.observed_q_mm.reindex(c.forcing.index) for c in test])
+        valid = y.notna().to_numpy() & x.notna().all(axis=1).to_numpy()
+        result = permutation_importance(model.ml.pipeline, x[valid], y[valid], scoring="r2",
+                                        n_repeats=n_repeats, random_state=random_state)
+        drops.append(pd.Series(result.importances_mean, index=x.columns))
+    return pd.concat(drops, axis=1).mean(axis=1).sort_values(ascending=False)
 
 
 def run_cross_validation(

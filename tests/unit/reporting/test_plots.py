@@ -28,3 +28,9 @@ def test_boxplot_counts_the_catchments_below_the_axis():
     table = CV.assign(KGE=[0.6, 0.7, -3.0, 0.2, 0.3, 0.1])
     texts = [t.get_text() for t in plots.metric_boxplot(table).axes[0].texts]
     assert texts == ["1 below -1"]
+
+
+def test_validation_scheme_names_every_catchment_once():
+    fig = plots.loco_scheme(("1991-10-01", "2010-09-30"), ("2010-10-01", "2020-09-30"), 48)
+    labels = [t.get_text() for t in fig.axes[0].get_yticklabels()]
+    assert labels.count("Held out") == 1 and labels[-1] == "Catchment 48"
