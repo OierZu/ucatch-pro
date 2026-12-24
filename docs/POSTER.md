@@ -7,8 +7,8 @@
 - **Typography (A0):** title 90-110 pt, section headings 48-56 pt, body 26-30 pt, captions 22 pt. Sans-serif (e.g. Source Sans, Inter).
 - **Text budget:** <= 800 words total. Each figure needs a one-sentence "take-home" caption.
 - **Figures:** exported by `scripts/make_figures.py` as vector PDF/SVG (plots) and 300 dpi PNG (screenshots).
-- **Colours:** one fixed colour per model across *all* figures (colour-blind safe, e.g. Okabe-Ito):
-  Observed = black, SCS-CN = orange, RF = blue, XGBoost = sky blue, Hybrid = vermillion, SVR = green, ANN = purple, LSTM = yellow.
+- **Colours:** one fixed colour per model across *all* figures (`MODEL_STYLE` in
+  `reporting/plots.py`). In figures about warnings, blue is fine and orange is a warning or a failure.
 - **Tool:** Inkscape, Affinity, PowerPoint or LaTeX (`tikzposter`/`baposter`). Keep the source file in `reports/poster/`.
 
 ## 2. Layout and sections
@@ -46,16 +46,16 @@
 
 | ID | Figure | Message it must carry | Source in code | Status |
 |---|---|---|---|---|
-| F1 | Map of catchments coloured by LOCO KGE (best model), outlets + boundaries | Where the approach works and where it does not | `reporting/plots.py::kge_map` (needs `gis/`) | TODO |
+| F1 | Map of catchments coloured by LOCO KGE (best model), outlets + boundaries | Where the approach works and where it does not | `plots.skill_map` | Implemented |
 | F2 | Layered architecture diagram + 1-2 GUI screenshots (Results view with warning banner) | It is a usable, well-engineered tool | `docs/ARCHITECTURE.md` + screenshot | Diagram: draw once |
 | F3 | Hybrid workflow diagram: forcing -> SCS-CN -> q_scscn -> ML (+ descriptors) -> Q | What is new | Drawn manually | TODO |
-| F4 | LOCO-temporal scheme (catchments x time grid, train/test colours) | Validation is honest: unseen catchment **and** period | Drawn manually or `plots.loco_scheme` | TODO |
-| F5 | **Boxplot of KGE (and NSE) per model across held-out catchments** | Main result: with soil moisture and baseflow, SCS-CN transfers as well as ML; the hybrid keeps its KGE and gains NSE | `plots.metric_boxplot` | Implemented |
+| F4 | LOCO-temporal scheme (catchments x time grid, train/test colours) | Validation is honest: unseen catchment **and** period | `plots.loco_scheme` | Implemented |
+| F5 | **Boxplot of KGE (and NSE) per model across held-out catchments** | Main result: the seven models cannot be told apart by KGE (Friedman p = 0.48). On NSE the physical model and SVR stay behind | `plots.metric_boxplot` | Implemented |
 | T1 | Median [IQR] of NSE, KGE, PBIAS, RMSE, MAE, R2 per model | Quantitative comparison | `plots.metrics_summary_table` | Implemented |
 | F6 | Hydrographs for 2-3 held-out catchments (best, median, worst), observed vs SCS-CN vs RF vs Hybrid, rainfall inverted on top | What the numbers mean physically | `plots.hydrograph` | Implemented |
-| F7 | Flow duration curves for the same catchments, log scale | Hybrid fixes low/high-flow bias | `plots.fdc_plot` | Implemented |
+| F7 | Flow duration curves for the same catchments, log scale | In the worst catchment (Erla) every model overestimates the whole range of flows; the shape is right, the volume is not | `plots.fdc_plot` | Implemented |
 | F8 | **KGE vs Mahalanobis distance to training set**, coloured by the warning | Median KGE falls from about 0.58 in the closest third of the catchments to 0.39 in the farthest, but the trend is weak (Spearman -0.27, p = 0.06) and the worst failures are dry catchments, not distant ones. That is why the warning also looks at the expected runoff | `plots.skill_vs_distance` | Implemented |
-| F9 | Permutation importance (RF/XGB), top 10 features | Which descriptors drive transfer (physical interpretability) | `plots.feature_importance` | Implemented |
+| F9 | Permutation importance of the RF hybrid, top 10 features | The hybrid leans on the physical model: shuffling its flow costs 0.54 of R2, ten times more than any other input | `plots.feature_importance` | Implemented |
 
 F5 + F8 are the two figures that make the poster stand out: one answers "which model?", the other
 shows the system knows when not to trust itself.
