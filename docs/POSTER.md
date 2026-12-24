@@ -33,10 +33,10 @@
 |---|---|---|
 | - | Title band | Working title: *"U-CATCH PRO: Hybrid physics-ML streamflow estimation in ungauged catchments with uncertainty-aware transfer"*. Authors, course, institution, QR code. |
 | 1 | Motivation | Ungauged catchments are the norm in data-scarce regions; models must transfer without local calibration. 3 bullets max. |
-| 2 | Objectives | The three objectives from the proposal, rewritten as measurable statements (e.g. "compare 5 models under LOCO validation"). |
+| 2 | Objectives | The three objectives from the proposal, rewritten as measurable statements (e.g. "compare 7 models under LOCO validation"). |
 | 3 | Study area & data | Dataset (Caravan / CAMELS-ES), number of catchments, period, forcings, descriptors. **F1**. |
-| 4 | Software | Modular MVVM architecture, 8 modules, open-source stack. **F2**. One sentence on testing + enforced layer rules (shows engineering rigour). |
-| 5 | Methods | SCS-CN + linear reservoir equations; ML models; hybrid physics-as-feature; applicability domain (Mahalanobis); LOCO-temporal validation. **F3, F4**. |
+| 4 | Software | Layered MVVM architecture, open-source stack. Two of the eight modules in the menu work so far (Catchment Setup and Simulation & Results), so do not write that there are eight. **F2**. One sentence on testing + enforced layer rules (shows engineering rigour). |
+| 5 | Methods | Continuous SCS-CN equations (soil store + baseflow); ML models; hybrid physics-as-feature; applicability domain (Mahalanobis); LOCO-temporal validation. **F3, F4**. |
 | 6 | Results | **F5, T1, F6, F7, F8, F9**. Lead with the strongest finding. |
 | 7 | Discussion & limitations | Where each model fails (low flows, arid catchments), ERA5-Land PET bias, number of catchments, one lumped curve number per catchment. Be explicit: examiners reward honesty. |
 | 8 | Conclusions | 3 numbered take-home messages with numbers taken from `reports/tables/exp03_tuned_summary.csv`. |
@@ -47,8 +47,8 @@
 | ID | Figure | Message it must carry | Source in code | Status |
 |---|---|---|---|---|
 | F1 | Map of catchments coloured by LOCO KGE (best model), outlets + boundaries | Where the approach works and where it does not | `plots.skill_map` | Implemented |
-| F2 | Layered architecture diagram + 1-2 GUI screenshots (Results view with warning banner) | It is a usable, well-engineered tool | `docs/ARCHITECTURE.md` + screenshot | Diagram: draw once |
-| F3 | Hybrid workflow diagram: forcing -> SCS-CN -> q_scscn -> ML (+ descriptors) -> Q | What is new | Drawn manually | TODO |
+| F2 | Layered architecture diagram + GUI screenshot (Results view with warning banner) | It is a usable, well-engineered tool | `diagrams.architecture` + screenshot | Implemented |
+| F3 | Hybrid workflow: catchment data -> SCS-CN -> simulated flow -> Random Forest -> streamflow, plus the reliability warning | What is new | `diagrams.hybrid_workflow` | Implemented |
 | F4 | LOCO-temporal scheme (catchments x time grid, train/test colours) | Validation is honest: unseen catchment **and** period | `plots.loco_scheme` | Implemented |
 | F5 | **Boxplot of KGE (and NSE) per model across held-out catchments** | Main result: the seven models cannot be told apart by KGE (Friedman p = 0.48). On NSE the physical model and SVR stay behind | `plots.metric_boxplot` | Implemented |
 | T1 | Median [IQR] of NSE, KGE, PBIAS, RMSE, MAE, R2 per model | Quantitative comparison | `plots.metrics_summary_table` | Implemented |

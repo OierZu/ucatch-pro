@@ -6,8 +6,10 @@ Needs the outputs of scripts/run_experiment.py for exp03_tuned and exp04_svr_ann
 scripts/feature_importance.py, and the CAMELS-ES files for the map (pip install -e ".[gis]").
 Same code as the GUI: what you see in the app is exactly what goes on the poster.
 
-F1 map, F4 validation scheme, F5 boxplots, F6 hydrographs, F7 flow duration curves,
-F8 skill against distance, F9 feature importance, T1 metrics table.
+The two diagrams (F2, F3) come first and need none of that.
+
+F1 map, F2 architecture, F3 hybrid workflow, F4 validation scheme, F5 boxplots,
+F6 hydrographs, F7 flow duration curves, F8 skill against distance, F9 feature importance, T1 metrics table.
 """
 
 from __future__ import annotations
@@ -17,7 +19,7 @@ from pathlib import Path
 import pandas as pd
 from matplotlib.figure import Figure
 
-from ucatch.reporting import plots
+from ucatch.reporting import diagrams, plots
 
 TABLES, FIGURES = Path("reports/tables"), Path("reports/figures")
 DATASET = Path("data/processed/dataset_v1.parquet")
@@ -77,6 +79,8 @@ def skill_map(metrics: pd.DataFrame) -> None:
 
 
 def main() -> None:
+    save(diagrams.architecture(), "F2_architecture")
+    save(diagrams.hybrid_workflow(), "F3_hybrid")
     metrics = load_metrics()
     names = pd.read_csv("data/catchments.csv", index_col="catchment_id")["name"]
     skill_map(metrics)
