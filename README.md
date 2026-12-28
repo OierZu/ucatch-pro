@@ -14,7 +14,7 @@ pip install -e ".[gui,dev]"
 # Windows with GIS (recommended)
 conda env create -f environment.yml
 conda activate ucatch
-pip install -e ".[gui,dl,pdf,dev]"
+pip install -e ".[gui,dev]"
 ```
 
 ## Usage
