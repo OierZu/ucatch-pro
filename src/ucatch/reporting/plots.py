@@ -174,6 +174,34 @@ def skill_vs_distance(cv_results: pd.DataFrame, model: str, metric: str = "KGE",
     return fig
 
 
+def skill_by_dryness(kge: pd.Series, runoff_ratio: pd.Series, dry_below: float = 0.2,
+                     floor: float = -1.0) -> Figure:
+    """One dot per held-out catchment, dry ones apart, with the failures (KGE below 0) in orange.
+
+    Values below `floor` are drawn on it as triangles. The vertical scatter has no meaning.
+    """
+    fig = Figure(figsize=(6, 3), layout="constrained")
+    ax = fig.add_subplot()
+    dry = runoff_ratio.loc[kge.index] < dry_below
+    groups = [(kge[~dry], "The other"), (kge[dry], "Dry")]
+    for y, (values, _) in enumerate(groups):
+        values = values.sort_values()
+        heights = y + 0.13 * (np.arange(len(values)) % 3 - 1)
+        for failed, colour in ((False, OK_COLOUR), (True, ALERT_COLOUR)):
+            for below, marker in ((False, "o"), (True, "v")):
+                chosen = ((values < 0) == failed) & ((values < floor) == below)
+                ax.scatter(values[chosen].clip(lower=floor), heights[chosen], color=colour, marker=marker,
+                           s=34, edgecolor="white", lw=0.6, zorder=3)
+    ax.axvline(0, color=MUTED, lw=1, ls="--", zorder=1)
+    ax.set_yticks(range(len(groups)), [f"{label} {len(values)}" for values, label in groups])
+    ax.set_ylim(-0.5, len(groups) - 0.5)
+    ax.set_xlim(floor - 0.08, 1)
+    ax.tick_params(axis="y", length=0)
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.set_xlabel("KGE of the hybrid model")
+    return fig
+
+
 def feature_importance(importances: pd.Series, top: int = 10) -> Figure:
     """Horizontal bar chart of the top features, e.g. sklearn permutation importance (poster F9)."""
     data = importances.sort_values().tail(top)

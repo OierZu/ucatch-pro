@@ -34,3 +34,10 @@ def test_validation_scheme_names_every_catchment_once():
     fig = plots.loco_scheme(("1991-10-01", "2010-09-30"), ("2010-10-01", "2020-09-30"), 48)
     labels = [t.get_text() for t in fig.axes[0].get_yticklabels()]
     assert labels.count("Held out") == 1 and labels[-1] == "Catchment 48"
+
+
+def test_dry_catchments_get_their_own_row():
+    kge = pd.Series({"A": 0.6, "B": -0.2, "C": -3.0})
+    figure = plots.skill_by_dryness(kge, pd.Series({"A": 0.4, "B": 0.1, "C": 0.05}))
+    labels = [t.get_text() for t in figure.axes[0].get_yticklabels()]
+    assert labels == ["The other 1", "Dry 2"]
