@@ -43,4 +43,4 @@ because the calibrations are kept in `models_store/`. Results can be exported to
 The other modules need less. The map uses the CAMELS-ES shapefiles in `data/raw/` and `pip install -e ".[gis]"`,
 and Machine Learning only reads `reports/tables/`. A walkthrough for the defence is in `docs/DEMO.md`.
 
-Architecture: `docs/ARCHITECTURE.md` · Roadmap: `docs/ROADMAP.md` · Poster plan: `docs/POSTER.md` · Workflow: `CONTRIBUTING.md`.
+Architecture: `docs/ARCHITECTURE.md` · Roadmap: `docs/ROADMAP.md` · Poster: `reports/poster/`, plan in `docs/POSTER.md` · Workflow: `CONTRIBUTING.md`.

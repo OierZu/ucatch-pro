@@ -9,29 +9,37 @@
 - **Figures:** exported by `scripts/make_figures.py` as vector PDF/SVG (plots) and 300 dpi PNG (screenshots).
 - **Colours:** one fixed colour per model across *all* figures (`MODEL_STYLE` in
   `reporting/plots.py`). In figures about warnings, blue is fine and orange is a warning or a failure.
-- **Tool:** Inkscape, Affinity, PowerPoint or LaTeX (`tikzposter`/`baposter`). Keep the source file in `reports/poster/`.
+- **Tool:** the poster is an HTML page, `reports/poster/poster.html` (text) and `poster.css` (sizes and colours). Edit it with any
+  text editor and run `python scripts/make_poster.py` to print the A0 PDF with Chrome or Edge.
+- **Still open:** whatever is printed in yellow. Right now, the second author.
 
 ## 2. Layout and sections
 
 ```
 +----------------------------------------------------------------------+
-| TITLE . authors . IPCA logo . QR (repo + demo video)                 |
+| TITLE . authors . course                                             |
+| 0.51 vs 0.49         | 40 of 48              | 4 of 8                |
 +----------------------+-----------------------+-----------------------+
-| 1 Motivation         | 5 Methods             | 6 Results             |
-| 2 Objectives         |   F3 Hybrid workflow  |   F5 KGE boxplot      |
-| 3 Study area & data  |   F4 LOCO-temporal    |   T1 Metrics table    |
-|   F1 Catchment map   |      scheme           |   F6 Hydrographs      |
-| 4 U-CATCH PRO        |   Equations box       |   F7 FDC              |
-|   F2 Architecture +  |                       |   F8 KGE vs distance  |
-|      GUI screenshot  |                       |   F9 Feature import.  |
-|                      |                       | 7 Discussion/limits   |
-|                      |                       | 8 Conclusions . Refs  |
+| Motivation           | Machine learning      | Hybrid vs its parents |
+| Objectives           | Hybrid (F3)           |   F9 Feature import.  |
+| Study area and data  | Validation (F4)       | Dry catchments (F6)   |
+|   F1 Catchment map   | Score and warning     | The warning (F8)      |
+| The application      | Results               | Limitations           |
+|   F2 Screenshot      |   F5 KGE boxplot      | Conclusions           |
+| Methods: physical    |   T1 Medians          |                       |
+|   model, equations   |                       |                       |
 +----------------------+-----------------------+-----------------------+
+| References                                                           |
++----------------------------------------------------------------------+
 ```
+
+The flow duration curves (F7) and the architecture diagram (half of F2) did not fit at a readable size. F7 says the
+same as the Erla hydrograph. Both are still in `reports/figures/` if somebody asks during the defence. There is no QR
+code either, because the repository is private and it would lead to an error page.
 
 | # | Section | Content (keep it short) |
 |---|---|---|
-| - | Title band | Working title: *"U-CATCH PRO: Hybrid physics-ML streamflow estimation in ungauged catchments with uncertainty-aware transfer"*. Authors, course, institution, QR code. |
+| - | Title band | *"How well can we estimate streamflow where nobody measures it?"* The old title promised uncertainty and we only give a warning. Authors, course, institution. |
 | 1 | Motivation | Ungauged catchments are the norm in data-scarce regions; models must transfer without local calibration. 3 bullets max. |
 | 2 | Objectives | The three objectives from the proposal, rewritten as measurable statements (e.g. "compare 7 models under LOCO validation"). |
 | 3 | Study area & data | Dataset (Caravan / CAMELS-ES), number of catchments, period, forcings, descriptors. **F1**. |
@@ -61,9 +69,9 @@ F5 + F8 are the two figures that make the poster stand out: one answers "which m
 shows the system knows when not to trust itself.
 
 ## 4. Checklist before printing
-- [ ] Every number on the poster comes from a committed file in `reports/tables/`.
-- [ ] Same model colours in every figure; units on every axis (mm/day).
-- [ ] Validation scheme stated in the Methods **and** in every results caption ("LOCO-temporal, n = XX catchments").
-- [ ] Limitations section present.
+- [x] Every number on the poster comes from a committed file in `reports/tables/` (`tests/unit/reporting/test_poster.py` checks it).
+- [x] Same model colours in every figure; units on every axis (mm/day).
+- [x] Validation scheme stated in the Methods and in the caption of the main result.
+- [x] Limitations section present.
 - [ ] Readable from 1.5 m: print one A4 section at 100 % scale and test.
-- [ ] QR code tested; repository public or access arranged for examiners.
+- [ ] Nothing left in yellow.
