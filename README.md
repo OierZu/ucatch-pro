@@ -113,7 +113,7 @@ The app opens like this, but to simulate it needs the CAMELS-ES data, a free dow
 
 ## Find your way around
 
-| | |
+| Read | To know |
 |---|---|
 | [Guide](docs/USAGE.md) | How to simulate a catchment, yours or one of ours, and how to repeat the experiments |
 | [Data](docs/DATA.md) | Where the data come from, and why these 48 catchments |
