@@ -1,7 +1,7 @@
 # U-CATCH PRO
 
 Streamflow estimation in ungauged catchments: SCS-CN + linear reservoir, machine learning
-(RF, XGBoost, SVR, ANN, LSTM), regionalisation and hybrid physical-ML models, validated with
+(RF, XGBoost, SVR, ANN), regionalisation and hybrid physical-ML models, validated with
 Leave-One-Catchment-Out.
 
 ## Installation

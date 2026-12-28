@@ -7,7 +7,7 @@ paths:
 
 time:
   freq: D
-  warmup_days: 365          # physical model spin-up and LSTM window
+  warmup_days: 365          # physical model spin-up
 
 physical:
   amc: II                   # default antecedent moisture condition
@@ -17,7 +17,6 @@ physical:
 ml:
   random_state: 42
   target: q_mm              # area-normalised streamflow (mm/day): essential for transfer across catchments
-  lstm_seq_len: 365
 
 validation:
   scheme: loco_temporal     # loco | temporal | loco_temporal
