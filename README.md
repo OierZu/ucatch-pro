@@ -22,3 +22,27 @@ its weather and what we know of its land. It borrows from similar catchments tha
 model and machine learning side by side, and warns you when the answer should not be trusted.
 
 ![Simulation of Villaverde de Arcayos in the application](docs/images/simulation.png)
+
+## What we found
+
+We hid 48 catchments of the Duero and the Ebro, one at a time, and asked seven models for their flow in years that
+none of them had seen either. These are the medians of the 48, where 1 is a perfect score:
+
+| Model | KGE | NSE |
+|---|:---:|:---:|
+| SCS-CN, a physical model with five parameters | **0.51** | 0.43 |
+| Hybrid, Random Forest fed with the physical model | 0.49 | **0.50** |
+| Neural network | 0.49 | 0.47 |
+| Hybrid, XGBoost fed with the physical model | 0.47 | 0.49 |
+| Random Forest | 0.46 | **0.50** |
+| XGBoost | 0.44 | 0.49 |
+| Support vectors (SVR) | 0.42 | 0.35 |
+| *EFASv5, an operational European system, for reference* | *0.40* | *0.33* |
+
+**No model wins.** The differences in KGE between the seven are not significant (Friedman test, p = 0.48). Five
+parameters get as far as machine learning.
+
+**Dry catchments are the problem.** Where less than 20 % of the rain reaches the river, the hybrid fails in 7 of 17
+catchments. In the other 31 it fails once.
+
+**The warning helps, but it misses some.** It catches 4 of those 8 failures. No warning is not a guarantee.
