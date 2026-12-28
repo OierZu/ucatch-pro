@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- A0 portrait. Edit the text here and run scripts/make_poster.py to get the PDF.
+<!-- A2 portrait. Edit the text here and run scripts/make_poster.py to get the PDF.
      Anything inside class="todo" is still open and is printed in yellow. -->
 <html lang="en">
 <head>
@@ -11,234 +11,64 @@
 
 <header>
   <p class="product">U-CATCH PRO</p>
-  <h1>How well can we estimate streamflow where nobody measures it?</h1>
-  <p class="authors">Oier Zuñiga Tapia and <span class="todo">[second author]</span></p>
-  <p class="course">Artificial Intelligence, Bachelor’s Degree in Medical Computer Engineering, IPCA</p>
+  <h1>How much water flows in a river that nobody measures?</h1>
+  <p class="authors">Oier Zuñiga Tapia and <span class="todo">[second author]</span> · Artificial Intelligence, IPCA</p>
+  <p class="legend"><span class="measured">measured</span><span class="simulated">simulated without the gauge</span></p>
+  <img src="figures/hydrograph.svg" alt="Measured and simulated flow in Villaverde de Arcayos">
 </header>
 
-<section class="findings">
-  <div>
-    <p class="number">0.51 <small>vs</small> 0.49</p>
-    <p>Median KGE of a five-parameter physical model and of the best machine learning. A tie.</p>
-  </div>
-  <div>
-    <p class="number">40 <small>of</small> 48</p>
-    <p>catchments where our hybrid of the two has a better NSE than the physical model.</p>
-  </div>
-  <div>
-    <p class="number alert">4 <small>of</small> 8</p>
-    <p>failures of the hybrid that the application warns about. The rest go unnoticed.</p>
-  </div>
-</section>
-
 <main>
-<div class="column">
-  <section>
-    <h2>Motivation</h2>
-    <p>Most rivers have no gauge. To know the flow of one of them you borrow what was learned in other
-      catchments, and the usual tests hide how risky that is, because the model has already seen the river
-      it is tested on. We hid the river first.</p>
-  </section>
+  <p class="intro">Most rivers have no gauge. Our application estimates their daily flow from the weather and the
+    land, and <b>warns you when not to trust the answer</b>.</p>
 
-  <section>
-    <h2>Objectives</h2>
-    <ol>
-      <li>Build a desktop application for catchments without a gauge.</li>
-      <li>Combine a physical model, machine learning and what similar catchments with a gauge can lend.</li>
-      <li>Test everything on catchments and years no model has seen, and warn when an estimate should not be
-        trusted.</li>
-    </ol>
-  </section>
-
-  <section>
-    <h2>Study area and data</h2>
-    <p>48 catchments from CAMELS-ES [1, 2], 19 in the Duero and 29 in the Ebro, between 103 and 2,407 km².
-      None has a reservoir upstream. Rain and temperature come from ERA5-Land. We compute evapotranspiration
-      from temperature [3], since the one in the dataset is too high [4].</p>
-    <figure>
-      <img src="figures/F1_map.svg" alt="Map of the 48 catchments coloured by KGE">
-      <figcaption><b>Skill of the hybrid in each catchment, treated as ungauged.</b> 23 of the 48 pass a KGE
-        of 0.5.</figcaption>
-    </figure>
-  </section>
-
-  <section>
-    <h2>The application</h2>
-    <p>You choose a catchment or describe a new one. It returns the daily flow, the scores if there is a
-      gauge, and a warning when the catchment looks risky. The code has seven layers. Each can only use those
-      below it.</p>
-    <figure>
-      <img class="screenshot" src="figures/F2_app.png" alt="The application warning about the Batea catchment">
-      <figcaption><b>Batea, a dry catchment unlike the ones the models learned from.</b> The application says
-        so before showing the flow.</figcaption>
-    </figure>
-  </section>
-
-  <section>
-    <h2>Methods</h2>
-    <h3>Physical model</h3>
-    <p>The curve number (CN) [5] sets the size of a soil store that fills with rain and dries with
-      evapotranspiration. What does not infiltrate leaves as quick flow, and what percolates comes back slowly
-      as baseflow. An ungauged catchment borrows its five parameters from the ten most similar gauged ones.</p>
-    <div class="equations">
-      <math display="block"><mrow><mi>S</mi><mo>=</mo><mfrac><mn>25400</mn><mi mathvariant="normal">CN</mi></mfrac><mo>−</mo><mn>254</mn></mrow></math>
-      <math display="block"><mrow><mi>D</mi><mo>=</mo><mi>f</mi><mi>S</mi><mo>−</mo><mi>V</mi></mrow></math>
-      <math display="block"><mrow><mi>Q</mi><mo>=</mo><mfrac><msup><mrow><mo>(</mo><mi>P</mi><mo>−</mo><mn>0.2</mn><mi>D</mi><mo>)</mo></mrow><mn>2</mn></msup><mrow><mi>P</mi><mo>+</mo><mn>0.8</mn><mi>D</mi></mrow></mfrac></mrow></math>
+  <section class="steps">
+    <div>
+      <h3>Similar rivers</h3>
+      <p>Ten catchments with a gauge lend what they know.</p>
     </div>
-    <p class="note">P: rain. V: water in the soil. D: room left in it. f: calibrated factor. Q: direct runoff,
-      zero while P &lt; 0.2D. All in mm, except f and CN.</p>
-  </section>
-</div>
-
-<div class="column">
-  <section>
-    <p class="continued">Methods, continued</p>
-    <h3>Machine learning</h3>
-    <p>Random Forest [6], XGBoost [7], support vectors (SVR) and a neural network. They read the weather of the
-      day, the rain of the last 3 to 365 days and six catchment descriptors.</p>
-
-    <h3>Hybrid</h3>
-    <p>Random Forest or XGBoost with one more input, the flow simulated by the physical model.</p>
-    <figure>
-      <svg class="workflow" viewBox="0 0 250 104" role="img" aria-label="Workflow of the hybrid model">
-        <defs>
-          <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-            <path d="M0 0 10 5 0 10z" fill="context-stroke"/>
-          </marker>
-        </defs>
-        <g class="boxes">
-          <rect x="0.5" y="0.5" width="70" height="36" rx="2"/>
-          <rect x="0.5" y="67.5" width="70" height="36" rx="2"/>
-          <rect class="hybrid" x="90" y="0.5" width="70" height="36" rx="2"/>
-          <rect class="physical" x="90" y="67.5" width="70" height="36" rx="2"/>
-          <rect x="179.5" y="0.5" width="70" height="36" rx="2"/>
-          <rect class="warning" x="179.5" y="67.5" width="70" height="36" rx="2"/>
-        </g>
-        <g class="arrows">
-          <path d="M70.5 18.5H89"/><path d="M70.5 32 89 71"/><path d="M70.5 86H89"/>
-          <path d="M160 18.5h18.5"/><path d="M160 86h18.5"/>
-          <path class="physical" d="M125 67.5V37.5"/><path class="warning" d="M214.5 67.5V37.5"/>
-        </g>
-        <g class="labels">
-          <text x="35.5" y="13"><tspan class="name">Target catchment</tspan><tspan x="35.5" dy="8.5">weather and</tspan><tspan x="35.5" dy="8">6 descriptors</tspan></text>
-          <text x="35.5" y="80"><tspan class="name">10 similar ones</tspan><tspan x="35.5" dy="8.5">parameters</tspan><tspan x="35.5" dy="8">from 1991-2010</tspan></text>
-          <text x="125" y="13"><tspan class="name">Random Forest</tspan><tspan x="125" dy="8.5">trained on the</tspan><tspan x="125" dy="8">other catchments</tspan></text>
-          <text x="125" y="80"><tspan class="name">Physical model</tspan><tspan x="125" dy="8.5">soil, quick flow</tspan><tspan x="125" dy="8">and baseflow</tspan></text>
-          <text x="214.5" y="13"><tspan class="name">Daily flow</tspan><tspan x="214.5" dy="8.5">mm/day, without</tspan><tspan x="214.5" dy="8">local calibration</tspan></text>
-          <text x="214.5" y="80"><tspan class="name">Warning</tspan><tspan x="214.5" dy="8.5">Too different?</tspan><tspan x="214.5" dy="8">Too dry?</tspan></text>
-          <text class="side" x="128.5" y="54">simulated flow</text>
-        </g>
-      </svg>
-      <figcaption><b>The hybrid with Random Forest.</b> The physical model also feeds the warning.</figcaption>
-    </figure>
-
-    <h3>Validation</h3>
-    <p>Each catchment is held out once, together with any other on the same river. The settings are chosen
-      without looking at the test.</p>
-    <figure>
-      <img src="figures/F4_validation.svg" alt="Training on 1991-2010 and test on 2010-2020 in the hidden catchment">
-      <figcaption><b>Unseen catchment and unseen years.</b></figcaption>
-    </figure>
-
-    <h3>Score and warning</h3>
-    <p>KGE [8] is 1 for a perfect simulation; below 0 we call it a failure. NSE punishes errors in floods
-      harder. The warning appears when the descriptors are far from the training catchments (Mahalanobis
-      distance) or when the physical model expects little runoff.</p>
+    <div>
+      <h3>Physics and AI</h3>
+      <p>A physical model and Random Forest work together: the hybrid.</p>
+    </div>
+    <div class="warning">
+      <h3>Flow and warning</h3>
+      <p>Too different or too dry? The application says so.</p>
+    </div>
   </section>
 
-  <section>
-    <h2>Results</h2>
-    <h3>No model wins</h3>
-    <p>The differences in KGE between the seven are not significant (Friedman, p&nbsp;=&nbsp;0.48). NSE does separate
-      them: the physical model and SVR fall behind.</p>
-    <figure>
-      <img src="figures/F5_kge.svg" alt="Boxplots of KGE for the seven models and EFASv5">
-      <figcaption><b>KGE in the 48 held-out catchments, 2010-2020.</b> The boxes overlap almost
-        completely.</figcaption>
-    </figure>
-    <!-- T1: medians from reports/tables/T1_metrics.csv, checked by tests/unit/reporting/test_poster.py -->
-    <table>
-      <thead><tr><th>Median of 48</th><th>KGE</th><th>NSE</th><th>Bias (%)</th><th>RMSE</th></tr></thead>
-      <tbody>
-        <tr><td>SCS-CN</td><td>0.51</td><td>0.43</td><td>15</td><td>0.92</td></tr>
-        <tr><td>Hybrid SCS-CN + RF</td><td>0.49</td><td>0.50</td><td>15</td><td>0.79</td></tr>
-        <tr><td>Neural network</td><td>0.49</td><td>0.47</td><td>14</td><td>0.84</td></tr>
-        <tr><td>Hybrid SCS-CN + XGB</td><td>0.47</td><td>0.49</td><td>22</td><td>0.82</td></tr>
-        <tr><td>Random Forest</td><td>0.46</td><td>0.50</td><td>20</td><td>0.83</td></tr>
-        <tr><td>XGBoost</td><td>0.44</td><td>0.49</td><td>30</td><td>0.87</td></tr>
-        <tr><td>SVR</td><td>0.42</td><td>0.35</td><td>−3</td><td>0.86</td></tr>
-        <tr class="reference"><td>EFASv5 (reference)</td><td>0.40</td><td>0.33</td><td>−26</td><td>0.94</td></tr>
-      </tbody>
-    </table>
-    <p class="note">RMSE in mm/day. EFASv5 is an operational European system, perhaps calibrated with some of
-      these gauges.</p>
+  <figure class="app">
+    <img src="figures/F2_app.png" alt="The application warning about the Batea catchment">
+    <figcaption>
+      <h2>The application</h2>
+      <p>Choose a catchment or describe your own.</p>
+      <p>Compare several models at once.</p>
+      <p>Export the result, with its warning.</p>
+    </figcaption>
+  </figure>
 
+  <section class="results">
+    <div>
+      <h2>No model wins</h2>
+      <img src="figures/models.svg" alt="Boxplots of KGE for the seven models">
+      <p>We hid 48 catchments, one at a time. A physical model with five parameters gets as far as machine
+        learning.</p>
+    </div>
+    <div>
+      <h2>Dry rivers are the hard ones</h2>
+      <img src="figures/dryness.svg" alt="KGE of the hybrid in dry catchments and in the other ones">
+      <p><b class="alert">7 of 17</b> dry catchments fail, and only 1 of the other 31. The warning catches 4 of
+        those 8.</p>
+    </div>
   </section>
-</div>
-
-<div class="column">
-  <section>
-    <p class="continued">Results, continued</p>
-    <h3>The hybrid leans on the physical model</h3>
-    <p>The hybrid with Random Forest beats the physical model on NSE in 40 catchments. Against Random Forest
-      alone it wins 29, which could be chance (p&nbsp;=&nbsp;0.19).</p>
-    <figure>
-      <img src="figures/F9_importance.svg" alt="Permutation importance of the five main inputs of the hybrid">
-      <figcaption>Shuffling the simulated flow costs 0.54 of R². <b>No other input passes 0.06.</b> Computed
-        with fixed settings.</figcaption>
-    </figure>
-
-    <h3>Dry catchments are where it breaks</h3>
-    <p>Of the 17 catchments where less than 20&nbsp;% of the rain reaches the river, 7 fail. Of the other 31,
-      one does. In Erla the hybrid simulates four and a half times the real volume.</p>
-    <figure>
-      <p class="legend"><span class="observed">Observed</span><span class="physical">SCS-CN</span><span
-        class="forest">Random Forest</span><span class="hybrid">Hybrid</span></p>
-      <img src="figures/F6_hydrograph_best.svg" alt="Hydrograph of Villaverde de Arcayos">
-      <img src="figures/F6_hydrograph_worst.svg" alt="Hydrograph of Erla">
-      <figcaption><b>The best and the worst catchment of the hybrid,</b> one hydrological year of each.
-        Rain in mm.</figcaption>
-    </figure>
-
-    <h3>The warning helps, with misses</h3>
-    <p>It flags 15 catchments, with a median KGE of 0.32 against 0.53 in the rest.</p>
-    <figure>
-      <img src="figures/F8_distance.svg" alt="KGE against distance to the training catchments">
-      <figcaption><b>Distance alone is not enough:</b> the trend is weak (Spearman −0.27, p&nbsp;=&nbsp;0.06).</figcaption>
-    </figure>
-  </section>
-
-  <section>
-    <h2>Limitations</h2>
-    <p>Forty-eight catchments are few for machine learning, and all are in northern Spain. The curve number
-      comes from global maps, one value per catchment, and is probably our weakest input. SVR and the neural
-      network were trained on a sample of the days. The warning says an estimate is risky, not how large the
-      error will be.</p>
-  </section>
-
-  <section class="conclusions">
-    <h2>Conclusions</h2>
-    <ol>
-      <li>Five parameters get as far on KGE as machine learning does.</li>
-      <li>If we had to pick one, it would be the hybrid with Random Forest.</li>
-      <li>Before trusting any of them, look at how dry the catchment is.</li>
-    </ol>
-  </section>
-</div>
+  <p class="note">KGE: 1 is a perfect simulation, below 0 is a failure. Dry: less than 20&nbsp;% of the rain reaches the
+    river. The axes stop at −1.
+    Duero and Ebro, 2010-2020.</p>
 </main>
 
 <footer>
-  <h2>References</h2>
-  <ol>
-    <li>Kratzert, F. et al. (2023). Caravan, a global community dataset for large-sample hydrology. <i>Scientific Data</i>, 10, 61.</li>
-    <li>Casado Rodríguez, J. (2025). CAMELS-ES, v1.1.0. Zenodo. doi:10.5281/zenodo.15040948</li>
-    <li>Hargreaves, G. H. and Samani, Z. A. (1985). Reference crop evapotranspiration from temperature. <i>Applied Engineering in Agriculture</i>, 1(2), 96-99.</li>
-    <li>Clerc-Schwarzenbach, F. et al. (2024). Large-sample hydrology: a few camels or a whole caravan? <i>Hydrology and Earth System Sciences</i>, 28, 4219.</li>
-    <li>USDA NRCS (2004). <i>National Engineering Handbook, Part 630 Hydrology, Chapter 10</i>.</li>
-    <li>Breiman, L. (2001). Random forests. <i>Machine Learning</i>, 45, 5-32.</li>
-    <li>Chen, T. and Guestrin, C. (2016). XGBoost: a scalable tree boosting system. <i>KDD ’16</i>, 785-794.</li>
-    <li>Gupta, H. V. et al. (2009). Decomposition of the mean squared error and NSE performance criteria. <i>Journal of Hydrology</i>, 377, 80-91.</li>
-  </ol>
+  <p class="message">Before trusting an estimate, look at how dry the river is.</p>
+  <p class="sources">Data: CAMELS-ES (Casado Rodríguez, 2025) and Caravan (Kratzert et al., 2023). KGE: Gupta et al.
+    (2009).</p>
 </footer>
 
 </body>

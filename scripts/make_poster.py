@@ -1,4 +1,4 @@
-"""Prints reports/poster/poster.html to an A0 PDF with Chrome, Chromium or Edge.
+"""Prints reports/poster/poster.html to an A2 PDF with Chrome, Chromium or Edge.
 
 Usage: python scripts/make_poster.py [output.pdf]
 
@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 
 POSTER = Path("reports/poster/poster.html")
-OUTPUT = Path("reports/poster/U-CATCH_PRO_poster_A0.pdf")
+OUTPUT = Path("reports/poster/U-CATCH_PRO_poster.pdf")
 NAMES = ("google-chrome", "chromium", "chromium-browser", "chrome", "msedge", "microsoft-edge")
 INSTALLED = (
     "C:/Program Files/Google/Chrome/Application/chrome.exe",
