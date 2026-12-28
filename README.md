@@ -92,3 +92,21 @@ it, and the settings are chosen without looking at the test years. The rules are
     <td><b>All the models, side by side.</b> The full comparison, with its quartiles and its failures.</td>
   </tr>
 </table>
+
+## Get it running
+
+You need Python 3.10 or later.
+
+```bash
+git clone https://github.com/OierZu/ucatch-pro.git
+cd ucatch-pro
+python -m venv .venv
+source .venv/bin/activate          # on Windows: .venv\Scripts\activate
+pip install -e ".[gui,gis]"
+ucatch --check                     # says what is missing
+ucatch
+```
+
+The app opens like this, but to simulate it needs the CAMELS-ES data, a free download of 403 MB.
+[DATA.md](docs/DATA.md) explains where to put it. If the map libraries give you trouble on Windows, use conda:
+`conda env create -f environment.yml`.
