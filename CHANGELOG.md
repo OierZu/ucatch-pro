@@ -10,7 +10,7 @@ First complete version, the one we present.
 - Random Forest, XGBoost, SVR, a neural network and two hybrids that also read the flow of the physical model.
 - Comparison of all of them on 48 CAMELS-ES catchments of the Duero and Ebro, leaving out the catchment and the
   test years. Tables in `reports/tables`.
-- A0 poster in `reports/poster`.
+- A2 poster in `reports/poster`.
 - `ucatch --check`, to know if a computer is ready for the demo.
 
 Not included: LSTM, DEM delineation, drainage networks, and downloads from CHIRPS, ERA5 or NASA POWER.
