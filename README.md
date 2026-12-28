@@ -71,3 +71,24 @@ flowchart LR
 A catchment is never judged by a model that has seen it. When we hide one, any other on the same river goes with
 it, and the settings are chosen without looking at the test years. The rules are in
 [ARCHITECTURE.md](docs/ARCHITECTURE.md#4-anti-leakage-rules-ml), with tests that fail if somebody breaks them.
+
+## A look inside
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/warning.png" alt="Red warning over the simulation of Batea"></td>
+    <td width="50%"><img src="docs/images/donors.png" alt="Map of the donor catchments of Villaverde"></td>
+  </tr>
+  <tr>
+    <td><b>It says when not to trust it.</b> Batea is lower and drier than anything the models learned from.</td>
+    <td><b>It shows who lends the data.</b> The ten catchments behind an estimate, and how much each one counts.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/map.png" alt="Map of the 48 catchments coloured by KGE"></td>
+    <td><img src="docs/images/models.png" alt="Boxplots and table comparing the seven models"></td>
+  </tr>
+  <tr>
+    <td><b>Where it works and where it doesn’t.</b> The 48 catchments, coloured by score or by any descriptor.</td>
+    <td><b>All the models, side by side.</b> The full comparison, with its quartiles and its failures.</td>
+  </tr>
+</table>
