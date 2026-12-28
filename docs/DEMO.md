@@ -8,9 +8,10 @@ where the app says not to trust it.
 Do this on the laptop you will present with, not on the day.
 
 1. Install with `pip install -e ".[gui,gis]"` and build the dataset (`docs/DATA.md`).
-2. Open the app with `ucatch`. In Dashboard, only *Project* may show an empty circle.
-3. Run any catchment once in Simulation & Results. The first run calibrates the donors and takes about a
-   minute, the next ones around 15 seconds.
+2. Run `ucatch --check`. It looks for the packages and the files, simulates Villaverde and compares the scores
+   with the published ones. The first time it calibrates the donors and takes about a minute. It has to end with
+   *Ready for the demo.*
+3. Open the app with `ucatch`. In Dashboard, only *Project* may show an empty circle.
 4. Export Villaverde to PDF and keep the file at hand, in case the laptop misbehaves.
 
 ## Script
