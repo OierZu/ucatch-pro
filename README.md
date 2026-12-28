@@ -46,3 +46,28 @@ parameters get as far as machine learning.
 catchments. In the other 31 it fails once.
 
 **The warning helps, but it misses some.** It catches 4 of those 8 failures. No warning is not a guarantee.
+
+## How it works
+
+```mermaid
+flowchart LR
+    target["<b>Your catchment</b><br/>weather and 6 descriptors"]
+    donors["<b>10 similar catchments</b><br/>with a gauge"]
+    physical["<b>Physical model</b><br/>soil, quick flow, baseflow"]
+    forest["<b>Random Forest</b><br/>trained on the others"]
+    flow(["<b>Daily flow</b>"])
+    warning{{"<b>Warning</b><br/>too different? too dry?"}}
+
+    target --> forest
+    target --> physical
+    donors -- parameters --> physical
+    physical -- simulated flow --> forest
+    forest --> flow
+    physical --> warning
+    target --> warning
+    warning -.-> flow
+```
+
+A catchment is never judged by a model that has seen it. When we hide one, any other on the same river goes with
+it, and the settings are chosen without looking at the test years. The rules are in
+[ARCHITECTURE.md](docs/ARCHITECTURE.md#4-anti-leakage-rules-ml), with tests that fail if somebody breaks them.
