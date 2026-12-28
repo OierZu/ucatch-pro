@@ -122,3 +122,11 @@ The app opens like this, but to simulate it needs the CAMELS-ES data, a free dow
 | [Poster](reports/poster) | The A0 poster and how to print it |
 | [Changelog](CHANGELOG.md) | What version 1.0 has, and what we left out |
 | [Contributing](CONTRIBUTING.md) | Branches, tests and pull requests |
+
+## Credits
+
+Made by [Oier Zuñiga](https://github.com/OierZu) and [VickieSmiley](https://github.com/VickieSmiley) as an applied
+artificial intelligence project.
+
+The data are from [CAMELS-ES](https://doi.org/10.5281/zenodo.15040948) (Casado Rodríguez, 2025, CC BY 4.0), which
+follows the [Caravan](https://doi.org/10.1038/s41597-023-01975-w) format (Kratzert et al., 2023).
