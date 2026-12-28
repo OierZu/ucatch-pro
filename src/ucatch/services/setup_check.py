@@ -6,8 +6,13 @@ from dataclasses import dataclass
 from importlib.util import find_spec
 from pathlib import Path
 
-from ucatch.services.simulation_service import SimulationService
+import pandas as pd
+
+from ucatch.services.simulation_service import DEFAULT_EXPERIMENT, DEFAULT_MODELS, SimulationService
 from ucatch.services.workspace_service import IMPORTANCE_TABLE, RESULT_TABLES
+
+DEMO_CATCHMENT = "camelses_2104"  # Villaverde de Arcayos, the first one of docs/DEMO.md
+TOLERANCE = 0.02                  # in KGE; the forests change slightly between library versions
 
 
 @dataclass(frozen=True)
@@ -45,3 +50,16 @@ def _check_dataset(root: Path) -> Check:
     speed = "donors calibrated" if service.has_stored_calibrations else \
         "the first simulation will take about a minute"
     return Check("Dataset", True, f"{len(service.catchments)} catchments, {speed}")
+
+
+def check_simulation(root: Path) -> list[Check]:
+    """Simulate the demo catchment and compare its KGE with the published one. Takes up to a minute."""
+    service = SimulationService.from_experiment(root)
+    table = pd.read_csv(root / "reports/tables" / f"{DEFAULT_EXPERIMENT.stem}_metrics.csv")
+    published = table[table["catchment_id"] == DEMO_CATCHMENT].set_index("model")["KGE"]
+    run = service.simulate(service.catchments[DEMO_CATCHMENT], list(DEFAULT_MODELS))
+    return [compare(r.model_name, r.metrics["KGE"], published[r.model_name]) for r in run.results]
+
+
+def compare(model: str, kge: float, published: float) -> Check:
+    return Check(model, bool(abs(kge - published) <= TOLERANCE), f"KGE {kge:.3f}, published {published:.3f}")

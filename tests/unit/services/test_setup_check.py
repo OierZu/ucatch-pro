@@ -1,5 +1,5 @@
 from ucatch.services import setup_check
-from ucatch.services.setup_check import check_files
+from ucatch.services.setup_check import check_files, compare
 
 
 def by_name(checks):
@@ -19,3 +19,10 @@ def test_missing_package_says_how_to_install_it(tmp_path, monkeypatch):
     maps = by_name(check_files(tmp_path))["geopandas"]
     assert not maps.ok
     assert 'pip install -e ".[gis]"' in maps.detail
+
+
+def test_simulation_has_to_match_the_published_score():
+    assert compare("random_forest", 0.771, 0.767).ok
+    failed = compare("random_forest", 0.60, 0.767)
+    assert not failed.ok
+    assert failed.detail == "KGE 0.600, published 0.767"
