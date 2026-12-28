@@ -4,11 +4,14 @@ import argparse
 import sys
 from pathlib import Path
 
+from ucatch import __version__
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="ucatch", description="Streamflow in ungauged catchments")
+    parser.add_argument("--version", action="version", version=f"U-CATCH PRO {__version__}")
     parser.add_argument("--check", action="store_true",
                         help="check that this computer is ready for the demo, without opening the app")
     options, qt_arguments = parser.parse_known_args()
