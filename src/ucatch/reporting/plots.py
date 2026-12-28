@@ -133,7 +133,7 @@ def metric_boxplot(cv_results: pd.DataFrame, metric: str = "KGE", floor: float =
             if hidden := int((groups[m] < floor).sum()):
                 ax.text(floor + 0.02, y + 0.28, f"{hidden} below {floor:g}", fontsize=8, color=MUTED)
     ax.spines[["top", "right"]].set_visible(False)
-    ax.set_xlabel(f"{metric} in held-out catchments, LOCO-temporal (n = {len(groups[models[0]])})")
+    ax.set_xlabel(f"{metric} in held-out catchments (n = {len(groups[models[0]])})")
     return fig
 
 
@@ -276,7 +276,7 @@ def loco_scheme(train_period: tuple[str, str], test_period: tuple[str, str],
     ax.invert_yaxis()
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.tick_params(axis="y", length=0)
-    ax.set_xlabel(f"Hydrological year. Repeated {n_catchments} times, once per catchment")
+    ax.set_xlabel(f"Hydrological year (repeated {n_catchments} times)")
     fig.legend(handles=[Patch(color=OK_COLOUR, label="Training"), Patch(color=ALERT_COLOUR, label="Test"),
                         Patch(color="#ececec", label="Not used")],
                loc="outside upper center", ncols=3, frameon=False)

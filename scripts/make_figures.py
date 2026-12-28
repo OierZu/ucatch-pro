@@ -1,4 +1,4 @@
-"""Generates the poster figures (300 dpi PNG + vector PDF) with ucatch.reporting.plots.
+"""Generates the poster figures: 300 dpi PNG and vector PDF, plus SVG for the ones in the layout.
 
 Usage: python scripts/make_figures.py
 
@@ -17,11 +17,13 @@ from __future__ import annotations
 from pathlib import Path
 
 import pandas as pd
+from matplotlib import rc_context
 from matplotlib.figure import Figure
 
 from ucatch.reporting import diagrams, plots
 
 TABLES, FIGURES = Path("reports/tables"), Path("reports/figures")
+POSTER = Path("reports/poster/figures")
 DATASET = Path("data/processed/dataset_v1.parquet")
 SHAPES = Path("data/raw/camels_es")
 EXPERIMENTS = ("exp03_tuned", "exp04_svr_ann")
@@ -36,6 +38,27 @@ def save(figure: Figure, name: str) -> None:
     for extension in ("png", "pdf"):
         figure.savefig(FIGURES / f"{name}.{extension}", dpi=300)
     print(name)
+
+
+def save_for_poster(figure: Figure, name: str, size: tuple[float, float]) -> None:
+    """SVG for reports/poster/poster.html, `size` in inches.
+
+    A column of the poster is 9.8 inches wide. The figure is drawn at half of that and enlarged
+    there, so that its 10 pt labels are printed at 20 pt.
+    """
+    POSTER.mkdir(parents=True, exist_ok=True)
+    figure.set_size_inches(size)
+    with rc_context({"svg.hashsalt": name}):  # same input, same file
+        figure.savefig(POSTER / f"{name}.svg", metadata={"Date": None})
+
+
+def compact_hydrograph(figure: Figure) -> None:
+    """The poster has a single legend for both hydrographs, written in the HTML."""
+    rain, flow = figure.axes
+    rain.set_ylabel("Rain")
+    flow.set_ylabel("mm/day")
+    for legend in list(figure.legends):
+        legend.remove()
 
 
 def load_metrics() -> pd.DataFrame:
@@ -64,9 +87,13 @@ def catchment_figures(metrics: pd.DataFrame, names: pd.Series) -> None:
         name = names[cid].title().replace(" De ", " de ")
         title = f"{name}: hybrid KGE {ranking[cid]:.2f} ({case} of {len(ranking)})"
         start, end = typical_year(observed["q_mm"])
-        save(plots.hydrograph(observed["q_mm"].loc[start:end],
-                              {m: s.loc[start:end] for m, s in sims.items()}, title,
-                              observed["precip_mm"].loc[start:end]), f"F6_hydrograph_{case}")
+        hydrograph = plots.hydrograph(observed["q_mm"].loc[start:end],
+                                      {m: s.loc[start:end] for m, s in sims.items()}, title,
+                                      observed["precip_mm"].loc[start:end])
+        save(hydrograph, f"F6_hydrograph_{case}")
+        if case != "median":
+            compact_hydrograph(hydrograph)
+            save_for_poster(hydrograph, f"F6_hydrograph_{case}", (4.9, 2.0))
         save(plots.fdc_plot(observed["q_mm"], sims, title), f"F7_fdc_{case}")
 
 
@@ -74,8 +101,12 @@ def skill_map(metrics: pd.DataFrame) -> None:
     import geopandas as gpd
 
     shapes = gpd.read_file(next(SHAPES.glob("**/*basin_shapes.shp"))).set_index("gauge_id")
+    # 0.003 degrees are 0.1 mm on the poster, and the file goes from 12 MB to a fraction of one.
+    shapes["geometry"] = shapes.simplify(0.003)
     skill = metrics[metrics["model"] == BEST].set_index("catchment_id")["KGE"]
-    save(plots.skill_map(shapes, skill), "F1_map")
+    figure = plots.skill_map(shapes, skill)
+    save(figure, "F1_map")
+    save_for_poster(figure, "F1_map", (4.9, 2.7))
 
 
 def main() -> None:
@@ -84,12 +115,20 @@ def main() -> None:
     metrics = load_metrics()
     names = pd.read_csv("data/catchments.csv", index_col="catchment_id")["name"]
     skill_map(metrics)
-    save(plots.loco_scheme(TRAIN, TEST, len(names)), "F4_validation")
-    for metric in ("KGE", "NSE"):
-        save(plots.metric_boxplot(metrics, metric), f"F5_{metric.lower()}")
+    scheme = plots.loco_scheme(TRAIN, TEST, len(names))
+    save(scheme, "F4_validation")
+    save_for_poster(scheme, "F4_validation", (4.9, 2.0))
+    save(plots.metric_boxplot(metrics, "NSE"), "F5_nse")
+    boxplot = plots.metric_boxplot(metrics, "KGE")
+    save(boxplot, "F5_kge")
+    save_for_poster(boxplot, "F5_kge", (4.9, 3.1))
     catchment_figures(metrics, names)
-    save(plots.skill_vs_distance(metrics, BEST), "F8_distance")
-    save(plots.feature_importance(pd.read_csv(IMPORTANCE, index_col="feature")["r2_drop"]), "F9_importance")
+    distance = plots.skill_vs_distance(metrics, BEST)
+    save(distance, "F8_distance")
+    save_for_poster(distance, "F8_distance", (4.9, 2.6))
+    importance = pd.read_csv(IMPORTANCE, index_col="feature")["r2_drop"]
+    save(plots.feature_importance(importance), "F9_importance")
+    save_for_poster(plots.feature_importance(importance, top=5), "F9_importance", (4.9, 1.6))
     table = plots.metrics_summary_table(metrics).rename(index=plots.model_label)
     table.to_csv(TABLES / "T1_metrics.csv")
     print(table.to_string())
