@@ -40,4 +40,4 @@ def test_dry_catchments_get_their_own_row():
     kge = pd.Series({"A": 0.6, "B": -0.2, "C": -3.0})
     figure = plots.skill_by_dryness(kge, pd.Series({"A": 0.4, "B": 0.1, "C": 0.05}))
     labels = [t.get_text() for t in figure.axes[0].get_yticklabels()]
-    assert labels == ["The other 1", "Dry 2"]
+    assert labels == ["Others (1)", "Dry (2)"]

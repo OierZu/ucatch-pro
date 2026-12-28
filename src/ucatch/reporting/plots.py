@@ -183,7 +183,7 @@ def skill_by_dryness(kge: pd.Series, runoff_ratio: pd.Series, dry_below: float =
     fig = Figure(figsize=(6, 3), layout="constrained")
     ax = fig.add_subplot()
     dry = runoff_ratio.loc[kge.index] < dry_below
-    groups = [(kge[~dry], "The other"), (kge[dry], "Dry")]
+    groups = [(kge[~dry], "Others"), (kge[dry], "Dry")]
     for y, (values, _) in enumerate(groups):
         values = values.sort_values()
         heights = y + 0.13 * (np.arange(len(values)) % 3 - 1)
@@ -193,7 +193,7 @@ def skill_by_dryness(kge: pd.Series, runoff_ratio: pd.Series, dry_below: float =
                 ax.scatter(values[chosen].clip(lower=floor), heights[chosen], color=colour, marker=marker,
                            s=34, edgecolor="white", lw=0.6, zorder=3)
     ax.axvline(0, color=MUTED, lw=1, ls="--", zorder=1)
-    ax.set_yticks(range(len(groups)), [f"{label} {len(values)}" for values, label in groups])
+    ax.set_yticks(range(len(groups)), [f"{label} ({len(values)})" for values, label in groups])
     ax.set_ylim(-0.5, len(groups) - 0.5)
     ax.set_xlim(floor - 0.08, 1)
     ax.tick_params(axis="y", length=0)
