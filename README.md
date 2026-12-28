@@ -110,3 +110,15 @@ ucatch
 The app opens like this, but to simulate it needs the CAMELS-ES data, a free download of 403 MB.
 [DATA.md](docs/DATA.md) explains where to put it. If the map libraries give you trouble on Windows, use conda:
 `conda env create -f environment.yml`.
+
+## Find your way around
+
+| | |
+|---|---|
+| [Guide](docs/USAGE.md) | How to simulate a catchment, yours or one of ours, and how to repeat the experiments |
+| [Data](docs/DATA.md) | Where the data come from, and why these 48 catchments |
+| [Architecture](docs/ARCHITECTURE.md) | The layers of the code and the rules between them |
+| [Demo](docs/DEMO.md) | Five minutes with the app, step by step |
+| [Poster](reports/poster) | The A0 poster and how to print it |
+| [Changelog](CHANGELOG.md) | What version 1.0 has, and what we left out |
+| [Contributing](CONTRIBUTING.md) | Branches, tests and pull requests |
