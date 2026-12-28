@@ -15,7 +15,7 @@ View (QtWidgets)  ->  ViewModel (QtCore.Signal, no widgets)  ->  services/  ->  
 | `core/` | Entities (`Catchment`, `SimulationResult`), `StreamflowModel` (Protocol), exceptions, units | stdlib, numpy, pandas only | all |
 | `evaluation/` | NSE, KGE, RMSE, MAE, PBIAS, R2, FDC | core | Simulation & Results |
 | `hydro/` | SCS-CN (dynamic AMC), linear reservoir, PET, calibration | core, evaluation | Physical Modelling |
-| `gis/` | Delineation (DEM), descriptors, raster/vector I/O. GDAL imported lazily | core | Catchment Setup, GIS Workspace |
+| `gis/` | DEM and boundary checks, catchment outlines for the maps. GDAL imported lazily | core | Catchment Setup, GIS Workspace |
 | `data/` | CSV/Excel readers, Caravan/CAMELS-ES files, quality control, long-format dataset | core | Data Management |
 | `ml/` | Causal features, models (RF, XGB, SVR, ANN, LSTM), registry, **LOCO/temporal splits** | core, evaluation | Machine Learning |
 | `regional/` | Donors, parameter transfer, physical+ML hybrids, **applicability domain** | hydro, ml, core | Regionalisation & Hybrid |
