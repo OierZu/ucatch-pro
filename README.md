@@ -21,6 +21,7 @@ pip install -e ".[gui,dev]"
 
 ```bash
 ucatch                     # launch the GUI
+ucatch --check             # is everything in place? Simulates one catchment and compares its scores
 pytest                     # tests (no real data required)
 lint-imports               # check that nobody breaks the layers
 python scripts/build_dataset.py       # needs the CAMELS-ES files, see docs/DATA.md
