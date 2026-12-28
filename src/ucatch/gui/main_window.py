@@ -15,10 +15,22 @@ from PySide6.QtWidgets import (
 from ucatch.gui.viewmodels.catchment_setup_viewmodel import (
     CatchmentSetupViewModel,
 )
-from ucatch.gui.viewmodels.results_viewmodel import ResultsViewModel
+from ucatch.gui.viewmodels.dashboard_viewmodel import DashboardViewModel
+from ucatch.gui.viewmodels.data_management_viewmodel import DataManagementViewModel
+from ucatch.gui.viewmodels.gis_workspace_viewmodel import GisWorkspaceViewModel
+from ucatch.gui.viewmodels.machine_learning_viewmodel import MachineLearningViewModel
+from ucatch.gui.viewmodels.physical_modelling_viewmodel import PhysicalModellingViewModel
+from ucatch.gui.viewmodels.regionalisation_viewmodel import RegionalisationViewModel
+from ucatch.gui.viewmodels.results_viewmodel import PROJECT_ROOT, ResultsViewModel
 from ucatch.gui.views.catchment_setup_view import CatchmentSetupView
-from ucatch.gui.views.placeholder_view import PlaceholderView
+from ucatch.gui.views.dashboard_view import DashboardView
+from ucatch.gui.views.data_management_view import DataManagementView
+from ucatch.gui.views.gis_workspace_view import GisWorkspaceView
+from ucatch.gui.views.machine_learning_view import MachineLearningView
+from ucatch.gui.views.physical_modelling_view import PhysicalModellingView
+from ucatch.gui.views.regionalisation_view import RegionalisationView
 from ucatch.gui.views.results_view import ResultsView
+from ucatch.services.workspace_service import WorkspaceService
 
 MODULES = [
     "Dashboard",
@@ -166,19 +178,28 @@ class MainWindow(QMainWindow):
 
         self._stack = QStackedWidget()
 
+        # One workspace for every module, so the dataset is read only once.
+        workspace = WorkspaceService(PROJECT_ROOT)
+        self._setup_vm = CatchmentSetupViewModel()
+        self._results_view = ResultsView(ResultsViewModel(lambda: workspace.simulation))
+        dashboard = DashboardView(DashboardViewModel(workspace, self._current_project))
+        dashboard.module_requested.connect(
+            lambda name: self._nav.setCurrentRow(MODULES.index(name))
+        )
+        views = {
+            "Dashboard": dashboard,
+            "Catchment Setup": CatchmentSetupView(self._setup_vm),
+            "Data Management": DataManagementView(DataManagementViewModel(workspace)),
+            "GIS Workspace": GisWorkspaceView(
+                GisWorkspaceViewModel(workspace, self._current_project)
+            ),
+            "Physical Modelling": PhysicalModellingView(PhysicalModellingViewModel(workspace)),
+            "Machine Learning": MachineLearningView(MachineLearningViewModel(workspace)),
+            "Regionalisation & Hybrid": RegionalisationView(RegionalisationViewModel(workspace)),
+            "Simulation & Results": self._results_view,
+        }
         for name in MODULES:
-
-            if name == "Catchment Setup":
-                self._setup_vm = CatchmentSetupViewModel()
-                view = CatchmentSetupView(self._setup_vm)
-                self._stack.addWidget(view)
-
-            elif name == "Simulation & Results":
-                self._results_view = ResultsView(ResultsViewModel())
-                self._stack.addWidget(self._results_view)
-
-            else:
-                self._stack.addWidget(PlaceholderView(name))
+            self._stack.addWidget(views[name])
 
         self._nav.currentRowChanged.connect(
             self._stack.setCurrentIndex
@@ -193,6 +214,9 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
 
         self.statusBar().showMessage("Ready | U-CATCH PRO")
+
+    def _current_project(self):
+        return self._setup_vm.project
 
     def _open_module(self, row):
         """The simulation starts from the project created in Catchment Setup, if there is one."""

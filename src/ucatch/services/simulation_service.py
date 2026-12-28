@@ -93,6 +93,17 @@ class SimulationService:
         return cls(catchments, settings, load_nested(root / cfg["catchments"]),
                    store / f"donor_calibration_{_fingerprint(dataset)}.joblib")
 
+    def training_set(self, target_id: str) -> list[Catchment]:
+        """Donors for a target, over the training period: without it or its nested neighbours."""
+        excluded = {target_id} | self._nested.get(target_id, set())
+        first, last = self.settings.train_period
+        return [replace(c, forcing=c.forcing.loc[first:last], observed_q_mm=c.observed_q_mm.loc[first:last])
+                for cid, c in self.catchments.items() if cid not in excluded and c.is_gauged]
+
+    @property
+    def has_stored_calibrations(self) -> bool:
+        return bool(self._physical().cache)
+
     @property
     def available_models(self) -> list[str]:
         return list(self._factories)
@@ -110,7 +121,7 @@ class SimulationService:
         s = self.settings
         target = self._with_features(target, s)
         period = self._period(target)
-        train = self._training_set(target.catchment_id)
+        train = self.training_set(target.catchment_id)
         start = pd.Timestamp(period[0]) - pd.Timedelta(days=s.warmup_days)
         blind = replace(target, forcing=target.forcing.loc[start:period[1]], observed_q_mm=None)
         observed = self._observed(target, period)
@@ -145,12 +156,6 @@ class SimulationService:
                 f"The forcings cover {len(index)} days. At least {self.settings.warmup_days + 1} are "
                 "needed, because the first year only warms up the models")
         return f"{index[self.settings.warmup_days]:%Y-%m-%d}", f"{index[-1]:%Y-%m-%d}"
-
-    def _training_set(self, target_id: str) -> list[Catchment]:
-        excluded = {target_id} | self._nested.get(target_id, set())
-        first, last = self.settings.train_period
-        return [replace(c, forcing=c.forcing.loc[first:last], observed_q_mm=c.observed_q_mm.loc[first:last])
-                for cid, c in self.catchments.items() if cid not in excluded and c.is_gauged]
 
     @staticmethod
     def _observed(target: Catchment, period: tuple[str, str]) -> pd.Series | None:
@@ -223,6 +228,14 @@ def new_catchment(name: str, descriptors: CatchmentDescriptors, forcing_path: Pa
     if not name.strip():
         raise DataValidationError("Enter a catchment name")
     _check_descriptors(descriptors)
+    forcing, observed = read_forcing(forcing_path, latitude_deg)
+    aridity = float(forcing["pet_mm"].mean() / forcing["precip_mm"].mean())
+    return Catchment(f"new:{name.strip()}", name.strip(), replace(descriptors, aridity_index=aridity),
+                     forcing, observed)
+
+
+def read_forcing(forcing_path: Path, latitude_deg: float) -> tuple[pd.DataFrame, pd.Series | None]:
+    """Read and check a forcing file. Raises DataValidationError with the reason if it cannot be used."""
     table = read_timeseries(forcing_path)
     required = ["precip_mm", "tmean_c"]
     if "pet_mm" not in table:
@@ -245,10 +258,8 @@ def new_catchment(name: str, descriptors: CatchmentDescriptors, forcing_path: Pa
         raise DataValidationError(f"{forcing_path.name}: negative rainfall")
     if forcing["precip_mm"].sum() == 0:
         raise DataValidationError(f"{forcing_path.name}: there is no rainfall in the file")
-    aridity = float(forcing["pet_mm"].mean() / forcing["precip_mm"].mean())
     observed = table["q_mm"].where(table["q_mm"] >= 0) if "q_mm" in table else None
-    return Catchment(f"new:{name.strip()}", name.strip(), replace(descriptors, aridity_index=aridity),
-                     forcing, observed)
+    return forcing, observed
 
 
 def _check_descriptors(d: CatchmentDescriptors) -> None:

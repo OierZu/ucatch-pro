@@ -19,6 +19,7 @@ class MplCanvas(QWidget):
         for w in (self._toolbar, self._canvas):
             if w is not None:
                 self._layout.removeWidget(w)
+                w.hide()  # deleteLater waits for the event loop
                 w.deleteLater()
         fig.set_dpi(self.logicalDpiX())  # screen resolution, whatever matplotlibrc says
         self._canvas = FigureCanvasQTAgg(fig)

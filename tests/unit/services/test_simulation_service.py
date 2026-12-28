@@ -60,7 +60,7 @@ def test_observed_flow_of_the_target_never_changes_the_simulation(service, run):
 
 
 def test_target_and_nested_catchments_are_left_out_of_training(service):
-    assert {c.catchment_id for c in service._training_set("C0")} == {"C2", "C3", "C4", "C5", "C6"}
+    assert {c.catchment_id for c in service.training_set("C0")} == {"C2", "C3", "C4", "C5", "C6"}
 
 
 def test_catchment_unlike_the_donors_is_unreliable(service):

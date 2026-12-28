@@ -40,4 +40,7 @@ Open *Simulation & Results* in the app. It needs `data/processed/dataset_v1.parq
 The first run calibrates the donor catchments and takes about a minute. After that it is around 15 seconds,
 because the calibrations are kept in `models_store/`. Results can be exported to CSV, Excel or PDF.
 
+The other modules need less. The map uses the CAMELS-ES shapefiles in `data/raw/` and `pip install -e ".[gis]"`,
+and Machine Learning only reads `reports/tables/`. A walkthrough for the defence is in `docs/DEMO.md`.
+
 Architecture: `docs/ARCHITECTURE.md` · Roadmap: `docs/ROADMAP.md` · Poster plan: `docs/POSTER.md` · Workflow: `CONTRIBUTING.md`.

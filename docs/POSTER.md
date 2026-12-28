@@ -35,7 +35,7 @@
 | 1 | Motivation | Ungauged catchments are the norm in data-scarce regions; models must transfer without local calibration. 3 bullets max. |
 | 2 | Objectives | The three objectives from the proposal, rewritten as measurable statements (e.g. "compare 7 models under LOCO validation"). |
 | 3 | Study area & data | Dataset (Caravan / CAMELS-ES), number of catchments, period, forcings, descriptors. **F1**. |
-| 4 | Software | Layered MVVM architecture, open-source stack. Two of the eight modules in the menu work so far (Catchment Setup and Simulation & Results), so do not write that there are eight. **F2**. One sentence on testing + enforced layer rules (shows engineering rigour). |
+| 4 | Software | Layered MVVM architecture, open-source stack. All eight modules open and work, but do not claim DEM delineation, drainage networks or model training from the GUI: the first two do not exist and the third is done with `scripts/run_experiment.py`. **F2**. One sentence on testing + enforced layer rules (shows engineering rigour). |
 | 5 | Methods | Continuous SCS-CN equations (soil store + baseflow); ML models; hybrid physics-as-feature; applicability domain (Mahalanobis); LOCO-temporal validation. **F3, F4**. |
 | 6 | Results | **F5, T1, F6, F7, F8, F9**. Lead with the strongest finding. |
 | 7 | Discussion & limitations | Where each model fails (low flows, arid catchments), ERA5-Land PET bias, number of catchments, one lumped curve number per catchment. Be explicit: examiners reward honesty. |

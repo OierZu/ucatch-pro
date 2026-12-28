@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.dates import ConciseDateFormatter
@@ -211,6 +212,48 @@ def skill_map(boundaries: GeoDataFrame, skill: pd.Series, metric: str = "KGE") -
     ax.legend(handles=[Patch(color=ALERT_COLOUR, label=f"{metric} below 0"),
                        Patch(color="#ececec", label="CAMELS-ES, not used")],
               loc="lower left", ncols=2, edgecolor="none", framealpha=0.9)
+    return fig
+
+
+def catchment_map(boundaries: GeoDataFrame, values: pd.Series, label: str, selected: str | None = None,
+                  extra: GeoDataFrame | None = None) -> Figure:
+    """Catchments coloured by any quantity; the ones without a value stay grey.
+
+    `selected` gets a thick outline and `extra` (the boundary of the user's project) a dashed one.
+    """
+    fig = Figure(figsize=(9, 5), layout="constrained")
+    ax = fig.add_subplot()
+    shapes = boundaries.join(values.rename("value"))
+    # Largest first, so that a nested catchment stays visible on top of the one that contains it.
+    shapes = shapes.loc[shapes.to_crs("EPSG:3035").area.sort_values(ascending=False).index]
+    shapes[shapes["value"].isna()].plot(ax=ax, color="#ececec", edgecolor="white", lw=0.3)
+    shapes[shapes["value"].notna()].plot(ax=ax, column="value", cmap="Blues", edgecolor=MUTED, lw=0.4,
+                                         legend=True, legend_kwds={"label": label, "shrink": 0.8})
+    frame = [shapes[shapes["value"].notna()]]
+    if selected in shapes.index:
+        shapes.loc[[selected]].boundary.plot(ax=ax, color=ALERT_COLOUR, lw=2)
+        frame.append(shapes.loc[[selected]])
+    if extra is not None:
+        extra.to_crs(boundaries.crs).boundary.plot(ax=ax, color=INK, lw=1.8, ls="--")
+        frame.append(extra.to_crs(boundaries.crs))
+    boxes = np.array([part.total_bounds for part in frame])
+    ax.set_xlim(boxes[:, 0].min() - 0.3, boxes[:, 2].max() + 0.3)
+    ax.set_ylim(boxes[:, 1].min() - 0.3, boxes[:, 3].max() + 0.3)
+    ax.set_xlabel("Longitude (degrees)")
+    ax.set_ylabel("Latitude (degrees)")
+    ax.spines[["top", "right"]].set_visible(False)
+    return fig
+
+
+def donor_weights(donors: pd.DataFrame) -> Figure:
+    """Weight of each donor catchment, most similar on top. Columns: name, weight."""
+    data = donors.sort_values("weight")
+    fig = Figure(figsize=(7, 4), layout="constrained")
+    ax = fig.add_subplot()
+    bars = ax.barh(data["name"], 100 * data["weight"], color=OK_COLOUR, height=0.6)
+    ax.bar_label(bars, fmt="%.0f %%", padding=3, color=INK)
+    ax.set_xlabel("Weight in the transferred hydrograph (%)")
+    ax.spines[["top", "right"]].set_visible(False)
     return fig
 
 
