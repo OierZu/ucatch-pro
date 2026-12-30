@@ -5,6 +5,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, Signal
 
+from ucatch.gis.delineation import delineate_catchment
 from ucatch.gis.io_raster import validate_dem
 from ucatch.gis.io_vector import validate_boundary
 from ucatch.project.project_file import (
@@ -22,16 +23,21 @@ class CatchmentSetupViewModel(QObject):
         super().__init__()
         self.project = None
 
-    def create_project(self, name, area):
+    def create_project(self, name, area=None):
         try:
-            if not name.strip():
+            if not name or not name.strip():
                 raise ValueError("Enter a project name.")
 
-            if area <= 0:
-                raise ValueError("Catchment area must be greater than zero.")
+            if area in ("", None):
+                area = None
+            else:
+                area = float(area)
+                if area <= 0:
+                    raise ValueError(
+                        "Catchment area must be greater than zero."
+                    )
 
             self.project = create_project(name, area)
-
             self.status_changed.emit(
                 "success", "Project created successfully."
             )
@@ -47,7 +53,6 @@ class CatchmentSetupViewModel(QObject):
                 raise ValueError("Create or open a project first.")
 
             save_project(self.project, file_path)
-
             self.status_changed.emit(
                 "success", f"Project saved: {file_path}"
             )
@@ -61,7 +66,6 @@ class CatchmentSetupViewModel(QObject):
         try:
             self.project = load_project(file_path)
             self.project_loaded.emit(self.project)
-
             self.status_changed.emit(
                 "success", "Project opened successfully."
             )
@@ -70,6 +74,42 @@ class CatchmentSetupViewModel(QObject):
         except Exception as exc:
             self.status_changed.emit("error", str(exc))
             return False
+
+    def _clear_derived_outputs(self):
+        output_keys = (
+            "boundary",
+            "boundary_gpkg",
+            "boundary_shp",
+            "river_network",
+            "river_network_gpkg",
+            "river_network_shp",
+            "flow_direction",
+            "flow_accumulation",
+        )
+
+        for key in output_keys:
+            self.project["inputs"][key] = None
+
+        metadata = self.project.setdefault("spatial_metadata", {})
+
+        for key in (
+            "boundary",
+            "river_network",
+            "flow_direction",
+            "flow_accumulation",
+        ):
+            metadata.pop(key, None)
+
+        self.project.setdefault("catchment", {})
+        catchment = self.project["catchment"]
+        catchment["area_km2"] = None
+
+        for key in (
+            "target_river_length_km",
+            "actual_river_length_km",
+            "maximum_strahler_order",
+        ):
+            catchment.pop(key, None)
 
     def validate_and_set_dem(self, file_path):
         try:
@@ -82,9 +122,11 @@ class CatchmentSetupViewModel(QObject):
             self.project.setdefault("spatial_metadata", {})
             self.project["spatial_metadata"]["dem"] = information
 
+            self._clear_derived_outputs()
+
             self.status_changed.emit(
                 "success",
-                f"DEM validated successfully: {information['filename']}"
+                f"DEM validated successfully: {information['filename']}",
             )
             return information
 
@@ -103,11 +145,125 @@ class CatchmentSetupViewModel(QObject):
             self.project.setdefault("spatial_metadata", {})
             self.project["spatial_metadata"]["boundary"] = information
 
+            self.project.setdefault("catchment", {})
+            self.project["catchment"]["area_km2"] = float(
+                information["area_km2"]
+            )
+
             self.status_changed.emit(
                 "success",
-                f"Catchment boundary validated: "
-                f"{information['filename']}"
+                f"Catchment boundary validated: {information['filename']}",
             )
+            return information
+
+        except Exception as exc:
+            self.status_changed.emit("error", str(exc))
+            return None
+
+    def delineate(
+        self,
+        latitude,
+        longitude,
+        output_path,
+        target_length_km=50.0,
+    ):
+        try:
+            if self.project is None:
+                raise ValueError("Create or open a project first.")
+
+            dem_path = self.project["inputs"].get("dem")
+
+            if not dem_path:
+                raise ValueError("Upload and validate a DEM first.")
+
+            target_length_km = float(target_length_km)
+
+            if target_length_km <= 0:
+                raise ValueError(
+                    "Target river network length must be greater than zero."
+                )
+
+            information = delineate_catchment(
+                dem_path=dem_path,
+                latitude=float(latitude),
+                longitude=float(longitude),
+                output_path=output_path,
+                target_length_km=target_length_km,
+            )
+
+            boundary_info = validate_boundary(
+                information["boundary_gpkg_path"]
+            )
+
+            inputs = self.project["inputs"]
+
+            inputs["boundary"] = information["boundary_gpkg_path"]
+            inputs["boundary_gpkg"] = information["boundary_gpkg_path"]
+            inputs["boundary_shp"] = information["boundary_shp_path"]
+
+            inputs["river_network"] = information["river_gpkg_path"]
+            inputs["river_network_gpkg"] = information["river_gpkg_path"]
+            inputs["river_network_shp"] = information["river_shp_path"]
+
+            inputs["flow_direction"] = information[
+                "flow_direction_path"
+            ]
+            inputs["flow_accumulation"] = information[
+                "flow_accumulation_path"
+            ]
+
+            metadata = self.project.setdefault("spatial_metadata", {})
+
+            metadata["boundary"] = boundary_info
+
+            maximum_strahler_order = information[
+                "maximum_strahler_order"
+            ]
+
+            metadata["river_network"] = {
+                "gpkg_path": information["river_gpkg_path"],
+                "shp_path": information["river_shp_path"],
+                "feature_count": information["river_features"],
+                "threshold_cells": information["river_threshold_cells"],
+                "target_length_km": information["target_river_length_km"],
+                "actual_length_km": information["actual_river_length_km"],
+                "maximum_strahler_order": maximum_strahler_order,
+            }
+
+            metadata["flow_direction"] = {
+                "path": information["flow_direction_path"]
+            }
+
+            metadata["flow_accumulation"] = {
+                "path": information["flow_accumulation_path"]
+            }
+
+            self.project.setdefault("catchment", {})
+
+            area_km2 = float(boundary_info["area_km2"])
+            catchment = self.project["catchment"]
+
+            catchment["area_km2"] = area_km2
+            catchment["target_river_length_km"] = (
+                information["target_river_length_km"]
+            )
+            catchment["actual_river_length_km"] = (
+                information["actual_river_length_km"]
+            )
+            catchment["maximum_strahler_order"] = (
+                maximum_strahler_order
+            )
+
+            self.status_changed.emit(
+                "success",
+                (
+                    f"Catchment delineated: {area_km2:.2f} km². "
+                    f"River network: "
+                    f"{information['actual_river_length_km']:.2f} km. "
+                    f"Maximum Strahler order: {maximum_strahler_order}."
+                ),
+            )
+
             return information
 
         except Exception as exc:
@@ -121,7 +277,19 @@ class CatchmentSetupViewModel(QObject):
             )
             return
 
-        if input_type not in ("dem", "boundary"):
+        allowed_types = (
+            "dem",
+            "boundary",
+            "boundary_gpkg",
+            "boundary_shp",
+            "river_network",
+            "river_network_gpkg",
+            "river_network_shp",
+            "flow_direction",
+            "flow_accumulation",
+        )
+
+        if input_type not in allowed_types:
             raise ValueError("Unsupported input type.")
 
         self.project["inputs"][input_type] = str(Path(file_path))

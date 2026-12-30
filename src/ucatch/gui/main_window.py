@@ -1,24 +1,35 @@
 
 """Main application window for U-CATCH PRO."""
 
+from pathlib import Path
+
+from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import (
-    QFrame,
     QHBoxLayout,
-    QLabel,
     QListWidget,
     QMainWindow,
+    QMessageBox,
     QStackedWidget,
-    QVBoxLayout,
     QWidget,
 )
 
-from ucatch.gui.viewmodels.catchment_setup_viewmodel import (
-    CatchmentSetupViewModel,
-)
+from ucatch.gui.viewmodels.app_context import AppContext
+from ucatch.gui.viewmodels.catchment_setup_viewmodel import CatchmentSetupViewModel
+from ucatch.gui.viewmodels.data_management_viewmodel import DataManagementViewModel
+from ucatch.gui.viewmodels.gis_workspace_viewmodel import GISWorkspaceViewModel
+from ucatch.gui.viewmodels.machine_learning_viewmodel import MachineLearningViewModel
+from ucatch.gui.viewmodels.physical_modelling_viewmodel import PhysicalModellingViewModel
+from ucatch.gui.viewmodels.regionalisation_viewmodel import RegionalisationViewModel
 from ucatch.gui.viewmodels.results_viewmodel import ResultsViewModel
 from ucatch.gui.views.catchment_setup_view import CatchmentSetupView
-from ucatch.gui.views.placeholder_view import PlaceholderView
+from ucatch.gui.views.dashboard_view import DashboardView
+from ucatch.gui.views.data_management_view import DataManagementView
+from ucatch.gui.views.gis_workspace_view import GISWorkspaceView
+from ucatch.gui.views.machine_learning_view import MachineLearningView
+from ucatch.gui.views.physical_modelling_view import PhysicalModellingView
+from ucatch.gui.views.regionalisation_view import RegionalisationView
 from ucatch.gui.views.results_view import ResultsView
+from ucatch.project.project_file import create_project
 
 MODULES = [
     "Dashboard",
@@ -33,163 +44,305 @@ MODULES = [
 
 
 class MainWindow(QMainWindow):
+    """Main window coordinating all U-CATCH PRO modules."""
 
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle(
-            "U-CATCH PRO - Ungauged Catchment Modelling Platform"
+        self.setWindowTitle("U-CATCH PRO")
+        self.resize(1280, 800)
+
+        self.settings = QSettings(
+            "U-CATCH PRO",
+            "U-CATCH PRO Desktop",
         )
-        self.resize(1450, 900)
 
-        self.setStyleSheet("""
-            QMainWindow {
-                background-color: #E5EDF7;
-            }
+        self.recent_projects = self.settings.value(
+            "recent_projects", [], type=list
+        )
 
-            QWidget {
-                font-family: Segoe UI;
-                font-size: 10pt;
-                color: #000000;
-            }
+        # Shared application context
+        self.app_context = AppContext(self)
 
-            QFrame#sidebar {
-                background-color: #E7EDF5;
-                border-right: 1px solid #9DB5D3;
-            }
+        # Navigation
+        self.navigation = QListWidget()
+        self.navigation.addItems(MODULES)
+        self.navigation.setFixedWidth(220)
 
-            QLabel#app_title {
-                background-color: #B8D5F5;
-                color: #17365D;
-                font-size: 19pt;
-                font-weight: bold;
-                padding: 18px 12px;
-                border-bottom: 1px solid #8BAED8;
-            }
-
-            QLabel#sidebar_heading {
-                color: #17365D;
-                font-size: 9pt;
-                font-weight: bold;
-                padding: 14px 12px 6px 12px;
-            }
-
+        self.navigation.setStyleSheet("""
             QListWidget {
-                background-color: #E7EDF5;
+                background-color: #102B50;
+                color: white;
                 border: none;
-                outline: none;
-                padding: 5px;
-                color: #000000;
+                font-size: 10pt;
+                padding: 8px;
             }
-
             QListWidget::item {
-                padding: 13px 10px;
-                margin: 2px 3px;
-                border-radius: 3px;
-                color: #000000;
+                padding: 13px 8px;
+                border-bottom: 1px solid #29466B;
             }
-
-            QListWidget::item:hover {
-                background-color: #C6DDF7;
-            }
-
             QListWidget::item:selected {
-                background-color: #2675D8;
-                color: #FFFFFF;
-                font-weight: bold;
+                background-color: #244F80;
+                color: white;
+                border-left: 4px solid white;
             }
-
-            QStackedWidget {
-                background-color: #FFFFFF;
-                border: 1px solid #AABDD5;
-            }
-
-            QPushButton {
-                color: #000000;
-                background-color: #D3E5FA;
-                border: 1px solid #8BAED8;
-                border-radius: 3px;
-                padding: 8px 14px;
-                min-height: 24px;
-            }
-
-            QPushButton:hover {
-                background-color: #B8D5F5;
-                border: 1px solid #2675D8;
-            }
-
-            QPushButton:pressed {
-                background-color: #A7C9F0;
-            }
-
-            QGroupBox {
-                color: #17365D;
-                background-color: #FFFFFF;
-                border: 1px solid #AABDD5;
-                margin-top: 12px;
-                padding: 12px;
-                font-weight: bold;
-            }
-
-            QLineEdit, QDoubleSpinBox, QComboBox {
-                background-color: #FFFFFF;
-                color: #000000;
-                border: 1px solid #8FA8C8;
-                padding: 6px;
+            QListWidget::item:hover {
+                background-color: #1B3D68;
             }
         """)
 
-        central = QWidget()
-        main_layout = QHBoxLayout(central)
-        main_layout.setContentsMargins(0, 0, 0, 0)
-        main_layout.setSpacing(0)
+        self.pages = QStackedWidget()
 
-        sidebar = QFrame()
-        sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(235)
+        # ViewModels
+        self.catchment_vm = CatchmentSetupViewModel()
+        self.data_management_vm = DataManagementViewModel()
 
-        sidebar_layout = QVBoxLayout(sidebar)
-        sidebar_layout.setContentsMargins(0, 0, 0, 0)
-        sidebar_layout.setSpacing(0)
-
-        app_title = QLabel("U-CATCH PRO")
-        app_title.setObjectName("app_title")
-        sidebar_layout.addWidget(app_title)
-
-        heading = QLabel("WORKSPACE MODULES")
-        heading.setObjectName("sidebar_heading")
-        sidebar_layout.addWidget(heading)
-
-        self._nav = QListWidget()
-        self._nav.addItems(MODULES)
-        sidebar_layout.addWidget(self._nav)
-
-        self._stack = QStackedWidget()
-
-        for name in MODULES:
-
-            if name == "Catchment Setup":
-                vm = CatchmentSetupViewModel()
-                view = CatchmentSetupView(vm)
-                self._stack.addWidget(view)
-
-            elif name == "Simulation & Results":
-                self._stack.addWidget(
-                    ResultsView(ResultsViewModel())
-                )
-
-            else:
-                self._stack.addWidget(PlaceholderView(name))
-
-        self._nav.currentRowChanged.connect(
-            self._stack.setCurrentIndex
+        self.gis_vm = GISWorkspaceViewModel(
+            app_context=self.app_context
         )
 
-        self._nav.setCurrentRow(0)
+        self.physical_vm = PhysicalModellingViewModel(
+            app_context=self.app_context
+        )
 
-        main_layout.addWidget(sidebar)
-        main_layout.addWidget(self._stack, stretch=1)
+        self.machine_learning_vm = MachineLearningViewModel(
+            app_context=self.app_context
+        )
+
+        self.regionalisation_vm = RegionalisationViewModel(
+            app_context=self.app_context
+        )
+
+        self.results_vm = ResultsViewModel(
+            self.app_context
+        )
+
+        # Views
+        self.dashboard = DashboardView()
+
+        self.catchment_view = CatchmentSetupView(
+            self.catchment_vm
+        )
+
+        self.data_management_view = DataManagementView(
+            self.data_management_vm
+        )
+
+        self.gis_view = GISWorkspaceView(
+            self.gis_vm
+        )
+
+        self.physical_view = PhysicalModellingView(
+            self.physical_vm
+        )
+
+        self.machine_learning_view = MachineLearningView(
+            self.machine_learning_vm
+        )
+
+        self.regionalisation_view = RegionalisationView(
+            self.regionalisation_vm
+        )
+
+        self.results_view = ResultsView(
+            self.results_vm
+        )
+
+        # Dashboard connections
+        self.dashboard.create_project_requested.connect(
+            self.create_project
+        )
+
+        self.dashboard.open_project_requested.connect(
+            self.open_project
+        )
+
+        # Dataset sharing
+        self.data_management_vm.dataset_changed.connect(
+            self._on_dataset_changed
+        )
+
+        # Project sharing
+        self.catchment_vm.project_loaded.connect(
+            self._on_project_loaded
+        )
+
+        # Add all application pages
+        self.module_views = {
+            "Dashboard": self.dashboard,
+            "Catchment Setup": self.catchment_view,
+            "Data Management": self.data_management_view,
+            "GIS Workspace": self.gis_view,
+            "Physical Modelling": self.physical_view,
+            "Machine Learning": self.machine_learning_view,
+            "Regionalisation & Hybrid": self.regionalisation_view,
+            "Simulation & Results": self.results_view,
+        }
+
+        for module in MODULES:
+            self.pages.addWidget(self.module_views[module])
+
+        self.navigation.currentRowChanged.connect(
+            self.pages.setCurrentIndex
+        )
+
+        # Main layout
+        central = QWidget()
+        layout = QHBoxLayout(central)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+
+        layout.addWidget(self.navigation)
+        layout.addWidget(self.pages, 1)
 
         self.setCentralWidget(central)
 
-        self.statusBar().showMessage("Ready | U-CATCH PRO")
+        self.navigation.setCurrentRow(0)
+
+        self.dashboard.set_recent_projects(
+            self.recent_projects
+        )
+
+    # --------------------------------------------------
+    # Dataset management
+    # --------------------------------------------------
+
+    def _on_dataset_changed(
+        self,
+        data_type,
+        dataset,
+        report=None,
+    ):
+        """Share imported datasets with the other modules."""
+
+        try:
+            accepted_dataset = self.data_management_vm.get_dataset(
+                data_type
+            )
+        except Exception:
+            accepted_dataset = dataset
+
+        if accepted_dataset is not None:
+            self.app_context.set_dataset(
+                data_type,
+                accepted_dataset,
+            )
+        else:
+            self.app_context.remove_dataset(data_type)
+
+    # --------------------------------------------------
+    # Project management
+    # --------------------------------------------------
+
+    def _on_project_loaded(self, project):
+        self.app_context.set_project(project)
+
+    def create_project(self, name, file_path):
+        try:
+            project = create_project(name)
+
+            self.catchment_vm.project = project
+
+            if not self.catchment_vm.save(file_path):
+                QMessageBox.warning(
+                    self,
+                    "Project Not Saved",
+                    "The project could not be saved.",
+                )
+                return
+
+            if self.catchment_vm.open(file_path):
+                self.app_context.set_project(
+                    self.catchment_vm.project
+                )
+
+                self.add_recent_project(file_path)
+                self.navigation.setCurrentRow(1)
+
+                QMessageBox.information(
+                    self,
+                    "Project Created",
+                    f"Project '{name}' was created and saved successfully.",
+                )
+
+        except Exception as exc:
+            QMessageBox.critical(
+                self,
+                "Project Creation Error",
+                str(exc),
+            )
+
+    def open_project(self, file_path):
+        path = Path(file_path)
+
+        if not path.is_file():
+            QMessageBox.warning(
+                self,
+                "Project Not Found",
+                f"Cannot find project:\n{path}",
+            )
+            self.remove_recent_project(str(path))
+            return
+
+        try:
+            if self.catchment_vm.open(str(path)):
+                self.app_context.set_project(
+                    self.catchment_vm.project
+                )
+
+                self.add_recent_project(str(path))
+                self.navigation.setCurrentRow(1)
+
+            else:
+                QMessageBox.warning(
+                    self,
+                    "Cannot Open Project",
+                    "The selected project could not be opened.\n"
+                    "Please check that it is a valid U-CATCH PRO file.",
+                )
+
+        except Exception as exc:
+            QMessageBox.critical(
+                self,
+                "Project Opening Error",
+                str(exc),
+            )
+
+    # --------------------------------------------------
+    # Recent projects
+    # --------------------------------------------------
+
+    def add_recent_project(self, path):
+        path = str(Path(path).resolve())
+
+        self.recent_projects = [
+            item for item in self.recent_projects
+            if item != path
+        ]
+
+        self.recent_projects.insert(0, path)
+        self.recent_projects = self.recent_projects[:10]
+
+        self.settings.setValue(
+            "recent_projects",
+            self.recent_projects,
+        )
+
+        self.dashboard.set_recent_projects(
+            self.recent_projects
+        )
+
+    def remove_recent_project(self, path):
+        self.recent_projects = [
+            item for item in self.recent_projects
+            if item != path
+        ]
+
+        self.settings.setValue(
+            "recent_projects",
+            self.recent_projects,
+        )
+
+        self.dashboard.set_recent_projects(
+            self.recent_projects
+        )

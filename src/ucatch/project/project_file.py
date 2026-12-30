@@ -1,5 +1,5 @@
 
-"""Project format .ucp: JSON with relative paths + parameters."""
+"""Project format .ucp: JSON with paths and parameters."""
 
 import json
 from datetime import datetime, timezone
@@ -14,23 +14,38 @@ def create_project(name, catchment_area_km2=None):
     if not name or not name.strip():
         raise ValueError("Project name cannot be empty.")
 
-    if catchment_area_km2 is not None and catchment_area_km2 <= 0:
+    if (
+        catchment_area_km2 is not None
+        and catchment_area_km2 <= 0
+    ):
         raise ValueError("Catchment area must be greater than zero.")
 
     return {
         "schema_version": PROJECT_SCHEMA_VERSION,
         "project_name": name.strip(),
         "created_at": datetime.now(timezone.utc).isoformat(),
+
         "catchment": {
             "area_km2": catchment_area_km2
         },
+
         "inputs": {
             "dem": None,
             "boundary": None,
+            "boundary_gpkg": None,
+            "boundary_shp": None,
+            "river_network": None,
+            "river_network_gpkg": None,
+            "river_network_shp": None,
+            "flow_direction": None,
+            "flow_accumulation": None,
             "rainfall": None,
             "temperature": None,
-            "pet": None
-        }
+            "pet": None,
+            "streamflow": None
+        },
+
+        "spatial_metadata": {}
     }
 
 
@@ -72,5 +87,29 @@ def load_project(file_path):
 
     if not project.get("project_name"):
         raise ValueError("Project name is missing.")
+
+    # Ensure projects created with the earlier format remain compatible.
+    project.setdefault("inputs", {})
+    project.setdefault("catchment", {})
+    project.setdefault("spatial_metadata", {})
+
+    for key in (
+        "dem",
+        "boundary",
+        "boundary_gpkg",
+        "boundary_shp",
+        "river_network",
+        "river_network_gpkg",
+        "river_network_shp",
+        "flow_direction",
+        "flow_accumulation",
+        "rainfall",
+        "temperature",
+        "pet",
+        "streamflow",
+    ):
+        project["inputs"].setdefault(key, None)
+
+    project["catchment"].setdefault("area_km2", None)
 
     return project

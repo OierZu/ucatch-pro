@@ -1,0 +1,15 @@
+{
+    "schema_version": 1,
+    "project_name": "Test Catchment",
+    "created_at": "2026-12-16T13:41:25.509198+00:00",
+    "catchment": {
+        "area_km2": 250
+    },
+    "inputs": {
+        "dem": null,
+        "boundary": null,
+        "rainfall": null,
+        "temperature": null,
+        "pet": null
+    }
+}
