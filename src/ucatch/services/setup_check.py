@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from importlib.util import find_spec
+from importlib import import_module
 from pathlib import Path
 
 import pandas as pd
 
+from ucatch.core.windows_dll import prefer_system_icu
 from ucatch.services.simulation_service import DEFAULT_EXPERIMENT, DEFAULT_MODELS, SimulationService
 from ucatch.services.workspace_service import IMPORTANCE_TABLE, RESULT_TABLES
 
@@ -23,8 +24,10 @@ class Check:
 
 
 def check_files(root: Path) -> list[Check]:
-    """Packages and files that the modules need. Quick: nothing is loaded except the dataset."""
-    packages = [_check_package("PySide6", "gui"), _check_package("geopandas", "gis")]
+    """Packages and files that the modules need. Packages are loaded: Qt can be installed and still fail."""
+    prefer_system_icu()
+    packages = [_check_package("PySide6", "PySide6.QtWidgets", "gui"),
+                _check_package("geopandas", "geopandas", "gis")]
     tables = [name for name in (*RESULT_TABLES, IMPORTANCE_TABLE)
               if not (root / "reports/tables" / name).is_file()]
     outlines = next((root / "data/raw").glob("**/*basin_shapes.shp"), None)
@@ -37,9 +40,14 @@ def check_files(root: Path) -> list[Check]:
     ]
 
 
-def _check_package(name: str, extra: str) -> Check:
-    installed = find_spec(name) is not None
-    return Check(name, installed, "installed" if installed else f'pip install -e ".[{extra}]"')
+def _check_package(name: str, module: str, extra: str) -> Check:
+    try:
+        import_module(module)
+    except ModuleNotFoundError:
+        return Check(name, False, f'pip install -e ".[{extra}]"')
+    except ImportError as exc:
+        return Check(name, False, f"installed, but it does not load: {exc}")
+    return Check(name, True, "installed")
 
 
 def _check_dataset(root: Path) -> Check:
