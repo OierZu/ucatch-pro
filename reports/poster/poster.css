@@ -35,7 +35,8 @@ img { display: block; width: 100%; }
 
 header { position: relative; background: var(--navy); color: white; padding: 12mm 20mm 0; }
 .product { font-size: 26pt; font-weight: 700; color: #a9cdf5; margin-bottom: 1mm; }
-.authors { font-size: 20pt; margin-top: 5mm; }
+.authors { font-size: 22pt; font-weight: 600; margin-top: 5mm; }
+.course { font-size: 18pt; margin-top: 1mm; }
 .todo { background: #ffe45c; color: var(--ink); padding: 0 1mm; }
 .legend { position: absolute; right: 20mm; bottom: 24mm; font-size: 16pt; }
 .legend span { display: block; }
