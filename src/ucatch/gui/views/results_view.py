@@ -53,7 +53,7 @@ class ResultsView(QWidget):
     def __init__(self, vm: ResultsViewModel) -> None:
         super().__init__()
         self._vm = vm
-        self._project: dict | None = None
+        self._project: tuple[str, dict] | None = None  # name and catchment last shown
         self._shown: dict[str, float] = {}   # descriptor values as displayed, to spot edits
 
         heading = QLabel("Simulation & Results")
@@ -215,14 +215,20 @@ class ResultsView(QWidget):
         self._vm.load_dataset()
 
     def use_project(self, project: dict | None) -> None:
-        """Take name and area from the Catchment Setup project, once per project."""
-        if project is None or project is self._project:
+        """Take what Catchment Setup knows about the catchment, again only if it has changed there."""
+        if project is None:
             return
-        self._project = project
+        catchment = dict(project.get("catchment", {}))
+        if (project["project_name"], catchment) == self._project:
+            return
+        self._project = (project["project_name"], catchment)
         self._new.setChecked(True)
         self._name.setText(project["project_name"])
-        if area := project.get("catchment", {}).get("area_km2"):
-            self._fields["area_km2"].setValue(area)
+        for key in ("area_km2", "mean_elev_m", "mean_slope_pct"):
+            if catchment.get(key) is not None:
+                self._fields[key].setValue(catchment[key])
+        if catchment.get("outlet_latitude") is not None:
+            self._latitude.setValue(catchment["outlet_latitude"])
 
     def _run(self) -> None:
         models = [name for name, box in self._models.items() if box.isChecked()]

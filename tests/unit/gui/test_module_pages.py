@@ -36,3 +36,19 @@ def test_dashboard_reports_what_is_missing_and_opens_modules(window):
     assert page._rows["Training data"].text().startswith("○")
     page.module_requested.emit("Machine Learning")
     assert window._nav.currentRow() == main_window.MODULES.index("Machine Learning")
+
+
+def test_simulation_follows_the_project(window):
+    results = window._results_view
+    window._setup_vm.create_project("Sil", 50)
+    window._nav.setCurrentRow(7)
+    results._fields["area_km2"].setValue(60)  # typed by hand: coming back must not undo it
+    window._nav.setCurrentRow(1)
+    window._nav.setCurrentRow(7)
+    assert results._fields["area_km2"].value() == 60
+    window._setup_vm.project["catchment"].update(area_km2=70, mean_elev_m=800, outlet_latitude=42.5)
+    window._nav.setCurrentRow(1)
+    window._nav.setCurrentRow(7)
+    assert results._fields["area_km2"].value() == 70
+    assert results._fields["mean_elev_m"].value() == 800
+    assert results._latitude.value() == 42.5
