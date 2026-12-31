@@ -21,6 +21,7 @@ if not hasattr(np, "in1d"):  # removed from recent numpy, still called by pyshed
 DEFAULT_D8 = (64, 128, 1, 2, 4, 8, 16, 32)
 SNAP_DISTANCE_METRES = 100.0
 DEFAULT_RIVER_THRESHOLD = 1000
+MIN_CATCHMENT_KM2 = 1.0  # less than this means a click on a hillside
 
 
 def _snap_outlet(
@@ -571,6 +572,16 @@ def delineate_catchment(
 
         if not np.any(catchment_array):
             raise ValueError("No catchment was delineated.")
+
+        cell = abs(transform.a * transform.e)
+        if dem_crs.is_geographic:
+            cell *= 111_320**2 * np.cos(np.radians(latitude))
+        drained_km2 = catchment_array.sum() * cell / 1e6
+        if drained_km2 < MIN_CATCHMENT_KM2:
+            raise ValueError(
+                f"Only {drained_km2:.2f} km² drain to this point, so it is not on a river. "
+                "Click closer to the channel or type the coordinates of the outlet."
+            )
 
         polygon_features = [
             shape(geometry)

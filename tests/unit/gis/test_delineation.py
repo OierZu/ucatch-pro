@@ -44,6 +44,15 @@ def test_area_and_river_of_a_known_valley(valley, tmp_path):
     assert result["maximum_strahler_order"] == 1
 
 
+def test_a_point_away_from_the_river_is_rejected(valley, tmp_path):
+    from ucatch.gis.delineation import delineate_catchment
+
+    path, latitude, longitude = valley
+    with pytest.raises(ValueError, match="not on a river"):
+        delineate_catchment(path, latitude, longitude + 0.008, tmp_path / "out" / "b.gpkg")
+    assert not (tmp_path / "out").exists()
+
+
 def test_delineated_area_reaches_the_project(valley, tmp_path):
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     pytest.importorskip("PySide6.QtWidgets", exc_type=ImportError)
