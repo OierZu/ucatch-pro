@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
+from matplotlib.patheffects import withStroke
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QComboBox,
@@ -457,6 +458,7 @@ class DemMapWidget(QWidget):
             textcoords="offset points",
             color="red",
             fontweight="bold",
+            path_effects=[withStroke(linewidth=3, foreground="white")],
         )
 
         self.canvas.draw_idle()
