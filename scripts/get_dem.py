@@ -19,6 +19,7 @@ from rasterio.merge import merge
 SHAPES = Path("data/raw/camels_es")
 OUTPUT = Path("data/raw/dem")
 URL = "https://copernicus-dem-30m.s3.amazonaws.com/{0}/{0}.tif"
+NODATA = -9999  # cells of the crop that no tile covers
 MARGIN = 0.03  # degrees around the catchment, about 3 km
 
 
@@ -42,14 +43,14 @@ def main(catchment_id: str) -> None:
              for lon in range(math.floor(bounds[0]), math.floor(bounds[2]) + 1)]
     try:
         tiles = [rasterio.open(URL.format(name)) for name in names]
-        elevation, transform = merge(tiles, bounds=bounds)
+        elevation, transform = merge(tiles, bounds=bounds, nodata=NODATA)
     except RasterioIOError as exc:
         sys.exit(f"Could not download the DEM: {exc}")
     OUTPUT.mkdir(parents=True, exist_ok=True)
     path = OUTPUT / f"{catchment_id}.tif"
     with rasterio.open(path, "w", driver="GTiff", count=1, dtype="float32", height=elevation.shape[1],
                        width=elevation.shape[2], crs="EPSG:4326", transform=transform,
-                       compress="deflate") as dst:
+                       nodata=NODATA, compress="deflate") as dst:
         dst.write(elevation[0], 1)
     print(f"{len(names)} tiles -> {path} ({path.stat().st_size / 1e6:.0f} MB)")
 
