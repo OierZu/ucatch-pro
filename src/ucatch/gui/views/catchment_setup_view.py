@@ -130,7 +130,7 @@ class CatchmentSetupView(QWidget):
         self.status.setWordWrap(True)
 
         heading = QLabel("CATCHMENT SETUP")
-        heading.setStyleSheet(f"""
+        heading.setStyleSheet("""
             background-color: #B8D5F5;
             color: #17365D;
             font-size: 19pt;
@@ -279,7 +279,7 @@ class CatchmentSetupView(QWidget):
         map_layout = QVBoxLayout(map_panel)
 
         map_heading = QLabel("INTERACTIVE CATCHMENT MAP")
-        map_heading.setStyleSheet(f"""
+        map_heading.setStyleSheet("""
             background-color: #B8D5F5;
             color: #17365D;
             font-size: 12pt;
@@ -313,6 +313,7 @@ class CatchmentSetupView(QWidget):
         left_scroll.setWidget(left_panel)
         left_scroll.setWidgetResizable(True)
         left_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        left_scroll.setMinimumWidth(left_panel.minimumSizeHint().width() + 24)  # room for the scroll bar
         self.workspace_splitter.addWidget(left_scroll)
         self.workspace_splitter.addWidget(map_panel)
         self.workspace_splitter.setChildrenCollapsible(False)
