@@ -31,6 +31,23 @@ The curve number is a proxy and probably our weakest input. We take forest, crop
 urban fractions from HydroATLAS, count the rest as shrub, pick one soil group per catchment from its mean
 clay and sand content, and read CN(II) from the TR-55 table. A real CN map would beat this.
 
+## Elevation
+
+*Catchment Setup* works with any DEM in GeoTIFF. For one of our catchments, this downloads the Copernicus model
+(30 m) around it and leaves it in `data/raw/dem/`:
+
+```bash
+python scripts/get_dem.py camelses_2104
+```
+
+We compared the delineation with the CAMELS-ES outlines in three catchments, clicking where the river leaves the
+outline. Outline and result share 98 % of their joint area in Erla, 97 % in Batea and 92 % in Villaverde, where
+ours is 7 % smaller.
+
+Slope needs care because it changes with the cell size. In Villaverde it goes from 21 % with cells of 30 m to 8 %
+with cells of 500 m, and the models only know the HydroATLAS value. We average the DEM to 120 m, which gives
+slopes 4 % higher than HydroATLAS in the median of 12 catchments (17 % in the worst one).
+
 ## EFAS as a reference
 
 `q_efas_mm` is the flow simulated by EFASv5, and the experiment scores it as `efas_v5`. It is not an

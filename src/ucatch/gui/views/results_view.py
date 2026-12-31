@@ -53,7 +53,7 @@ class ResultsView(QWidget):
     def __init__(self, vm: ResultsViewModel) -> None:
         super().__init__()
         self._vm = vm
-        self._project: dict | None = None
+        self._project: tuple[str, dict] | None = None  # name and catchment last shown
         self._shown: dict[str, float] = {}   # descriptor values as displayed, to spot edits
 
         heading = QLabel("Simulation & Results")
@@ -215,14 +215,30 @@ class ResultsView(QWidget):
         self._vm.load_dataset()
 
     def use_project(self, project: dict | None) -> None:
-        """Take name and area from the Catchment Setup project, once per project."""
-        if project is None or project is self._project:
+        """Take what Catchment Setup knows about the catchment, again only if it has changed there."""
+        if project is None:
             return
-        self._project = project
+        catchment = dict(project.get("catchment", {}))
+        if (project["project_name"], catchment) == self._project:
+            return
+        self._project = (project["project_name"], catchment)
         self._new.setChecked(True)
         self._name.setText(project["project_name"])
-        if area := project.get("catchment", {}).get("area_km2"):
-            self._fields["area_km2"].setValue(area)
+        self._fill_from_project()
+
+    def _fill_from_project(self) -> None:
+        catchment = self._project[1] if self._project else {}
+        for key in ("area_km2", "mean_elev_m", "mean_slope_pct"):
+            if catchment.get(key) is not None:
+                self._fields[key].setValue(catchment[key])
+        if catchment.get("outlet_latitude") is not None:
+            self._latitude.setValue(catchment["outlet_latitude"])
+
+    def _new_catchment_hint(self) -> str:
+        if self._project and self._project[1].get("mean_elev_m") is not None:
+            return ("Area, elevation, slope and latitude come from Catchment Setup. "
+                    "Fill in the rest: the other values are only placeholders.")
+        return "Fill in the descriptors. The values shown are only placeholders."
 
     def _run(self) -> None:
         models = [name for name, box in self._models.items() if box.isChecked()]
@@ -268,7 +284,8 @@ class ResultsView(QWidget):
         else:  # do not leave another catchment's values behind
             for key, (*_, default) in DESCRIPTOR_FIELDS.items():
                 self._fields[key].setValue(default)
-            self._show_message("info", "Fill in the descriptors. The values shown are only placeholders.")
+            self._fill_from_project()
+            self._show_message("info", self._new_catchment_hint())
 
     # --- ViewModel signals --------------------------------------------------------------------
     def _fill_catchments(self, names: dict[str, str]) -> None:

@@ -12,5 +12,7 @@ First complete version, the one we present.
   test years. Tables in `reports/tables`.
 - A2 poster in `reports/poster`.
 - `ucatch --check`, to know if a computer is ready for the demo.
+- Delineation of a catchment and its river network from a DEM, with a click on the outlet, in *Catchment Setup*.
+  Its area, elevation, slope and latitude fill the simulation form.
 
-Not included: LSTM, DEM delineation, drainage networks, and downloads from CHIRPS, ERA5 or NASA POWER.
+Not included: LSTM, and downloads from CHIRPS, ERA5 or NASA POWER.

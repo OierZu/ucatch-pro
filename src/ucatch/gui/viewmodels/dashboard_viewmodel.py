@@ -11,7 +11,7 @@ from ucatch.reporting.plots import model_label
 from ucatch.services.workspace_service import WorkspaceService
 
 MODULE_SUMMARIES = {
-    "Catchment Setup": "Create or open a project. Check a DEM and a catchment boundary.",
+    "Catchment Setup": "Create or open a project. Delineate the catchment from a DEM.",
     "Data Management": "Look at the training catchments and check your own rainfall files.",
     "GIS Workspace": "Map of the catchments, coloured by any descriptor or by model skill.",
     "Physical Modelling": "Move the SCS-CN parameters by hand or calibrate them on a gauged catchment.",

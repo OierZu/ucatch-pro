@@ -22,7 +22,7 @@ dependencies = [
 
 [project.optional-dependencies]
 gui = ["PySide6>=6.6"]
-gis = ["geopandas>=0.14", "rasterio>=1.3", "shapely>=2.0"]
+gis = ["geopandas>=0.14", "rasterio>=1.3", "shapely>=2.0", "pysheds>=0.4"]
 dev = ["pytest>=8", "pytest-cov", "ruff", "mypy", "import-linter>=2.0", "pre-commit"]
 
 [project.scripts]

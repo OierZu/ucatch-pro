@@ -8,4 +8,5 @@ dependencies:
   - rasterio
   - geopandas
   - shapely
+  - pysheds
   - pip

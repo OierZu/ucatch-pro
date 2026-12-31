@@ -91,6 +91,12 @@ it, and the settings are chosen without looking at the test years. The rules are
     <td><b>Where it works and where it doesn’t.</b> The 48 catchments, coloured by score or by any descriptor.</td>
     <td><b>All the models, side by side.</b> The full comparison, with its quartiles and its failures.</td>
   </tr>
+  <tr>
+    <td colspan="2"><img src="docs/images/setup.png" alt="Outline and rivers of Villaverde drawn from a DEM"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><b>It draws the catchment for you.</b> Load a DEM, click on the outlet, and the area, elevation and slope reach the simulation.</td>
+  </tr>
 </table>
 
 ## Get it running

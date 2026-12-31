@@ -39,4 +39,8 @@ Forest (exp03). With 48 catchments those differences are not significant.
 **Can it train models from the interface?** Each simulation trains its models on the donors. The full comparison
 takes over an hour, so it runs from a script and the app shows the stored results.
 
-**What about a DEM?** Catchment Setup checks the file. It does not delineate the catchment yet.
+**What about a DEM?** Catchment Setup loads it, and a click on the river outlet gives the catchment and its rivers.
+Area, elevation, slope and latitude go on to *Simulation & Results*. Curve number and forest fraction still have to
+be typed. To show it live, run `python scripts/get_dem.py camelses_2104` beforehand, load
+`data/raw/dem/camelses_2104.tif` and type the outlet, 42.612639 and -5.037361. It takes a few seconds and gives 422 km².
+CAMELS-ES says 454, 7 % more.
