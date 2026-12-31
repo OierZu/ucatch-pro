@@ -313,7 +313,7 @@ class CatchmentSetupView(QWidget):
         left_scroll.setWidget(left_panel)
         left_scroll.setWidgetResizable(True)
         left_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        left_scroll.setMinimumWidth(left_panel.minimumSizeHint().width() + 24)  # room for the scroll bar
+        left_scroll.setMinimumWidth(460)  # the form and its scroll bar
         self.workspace_splitter.addWidget(left_scroll)
         self.workspace_splitter.addWidget(map_panel)
         self.workspace_splitter.setChildrenCollapsible(False)
