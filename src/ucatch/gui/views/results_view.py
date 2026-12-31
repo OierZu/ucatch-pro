@@ -230,6 +230,12 @@ class ResultsView(QWidget):
         if catchment.get("outlet_latitude") is not None:
             self._latitude.setValue(catchment["outlet_latitude"])
 
+    def _new_catchment_hint(self) -> str:
+        if self._project and self._project[1].get("mean_elev_m") is not None:
+            return ("Area, elevation, slope and latitude come from Catchment Setup. "
+                    "Fill in the rest: the other values are only placeholders.")
+        return "Fill in the descriptors. The values shown are only placeholders."
+
     def _run(self) -> None:
         models = [name for name, box in self._models.items() if box.isChecked()]
         values = {key: box.value() for key, box in self._fields.items()}
@@ -274,7 +280,7 @@ class ResultsView(QWidget):
         else:  # do not leave another catchment's values behind
             for key, (*_, default) in DESCRIPTOR_FIELDS.items():
                 self._fields[key].setValue(default)
-            self._show_message("info", "Fill in the descriptors. The values shown are only placeholders.")
+            self._show_message("info", self._new_catchment_hint())
 
     # --- ViewModel signals --------------------------------------------------------------------
     def _fill_catchments(self, names: dict[str, str]) -> None:
