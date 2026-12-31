@@ -325,24 +325,28 @@ class DemMapWidget(QWidget):
             raster_path = self.dem_path
             colour_map = "terrain"
             title = "Digital Elevation Model"
+            scale_label = "Elevation (m)"
             show_vectors = False
 
         elif layer_name == "Flow Direction":
             raster_path = self.flow_direction_path
             colour_map = "viridis"
             title = "Flow Direction"
+            scale_label = "D8 direction code"
             show_vectors = False
 
         elif layer_name == "Flow Accumulation":
             raster_path = self.flow_accumulation_path
             colour_map = "magma"
             title = "Flow Accumulation"
+            scale_label = "Cells upstream (natural log)"
             show_vectors = False
 
         elif layer_name == "Flow Accumulation + Rivers":
             raster_path = self.flow_accumulation_path
             colour_map = "magma"
             title = "Flow Accumulation and River Network"
+            scale_label = "Cells upstream (natural log)"
             show_vectors = True
 
         else:
@@ -404,8 +408,14 @@ class DemMapWidget(QWidget):
                 fontweight="bold",
             )
 
-            self.ax.set_xlabel("Easting / X")
-            self.ax.set_ylabel("Northing / Y")
+            if self.dem_crs.is_geographic:
+                self.ax.set_xlabel("Longitude (°)")
+                self.ax.set_ylabel("Latitude (°)")
+                middle = np.radians((extent[2] + extent[3]) / 2)
+                self.ax.set_aspect(1 / np.cos(middle))  # a degree of longitude is shorter
+            else:
+                self.ax.set_xlabel("Easting (m)")
+                self.ax.set_ylabel("Northing (m)")
             self.ax.grid(alpha=0.2)
 
             self.colorbar = self.figure.colorbar(
@@ -413,6 +423,7 @@ class DemMapWidget(QWidget):
                 ax=self.ax,
                 fraction=0.035,
                 pad=0.03,
+                label=scale_label,
             )
 
             self._redraw_outlet()
