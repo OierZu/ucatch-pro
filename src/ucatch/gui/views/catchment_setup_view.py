@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSplitter,
     QVBoxLayout,
     QWidget,
@@ -307,7 +308,12 @@ class CatchmentSetupView(QWidget):
         self.workspace_splitter = QSplitter(
             Qt.Orientation.Horizontal
         )
-        self.workspace_splitter.addWidget(left_panel)
+        # The form is taller than a laptop screen
+        left_scroll = QScrollArea()
+        left_scroll.setWidget(left_panel)
+        left_scroll.setWidgetResizable(True)
+        left_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.workspace_splitter.addWidget(left_scroll)
         self.workspace_splitter.addWidget(map_panel)
         self.workspace_splitter.setChildrenCollapsible(False)
         self.workspace_splitter.setHandleWidth(8)
