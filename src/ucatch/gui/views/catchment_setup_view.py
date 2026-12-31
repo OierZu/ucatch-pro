@@ -6,6 +6,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
+    QApplication,
     QComboBox,
     QDoubleSpinBox,
     QFileDialog,
@@ -602,13 +603,19 @@ class CatchmentSetupView(QWidget):
             "Delineating catchment. Please wait...",
         )
 
+        self.status.repaint()  # the window does not refresh while it calculates
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+
         try:
-            information = self._vm.delineate(
-                latitude,
-                longitude,
-                output_path,
-                target_length_km=target_length_km,
-            )
+            try:
+                information = self._vm.delineate(
+                    latitude,
+                    longitude,
+                    output_path,
+                    target_length_km=target_length_km,
+                )
+            finally:
+                QApplication.restoreOverrideCursor()
 
             if not information:
                 QMessageBox.warning(
