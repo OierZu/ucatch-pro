@@ -66,3 +66,23 @@ def test_delineated_area_reaches_the_project(valley, tmp_path):
     assert view.map_widget.layer_selector.count() == 4
     view.close()
     app.processEvents()
+
+
+def test_loading_another_boundary_updates_the_terrain(valley, tmp_path):
+    pytest.importorskip("PySide6.QtCore", exc_type=ImportError)
+    import geopandas as gpd
+    from shapely.geometry import box
+
+    from ucatch.gui.viewmodels.catchment_setup_viewmodel import CatchmentSetupViewModel
+
+    path, latitude, longitude = valley
+    vm = CatchmentSetupViewModel()
+    vm.create_project("Valley")
+    vm.validate_and_set_dem(path)
+    assert vm.delineate(latitude, longitude, tmp_path / "b.gpkg", target_length_km=3)
+    before = vm.project["catchment"]["mean_elev_m"]
+    south = gpd.GeoDataFrame(geometry=[box(500600, 4597000, 502400, 4597900)], crs="EPSG:25830")
+    south.to_file(tmp_path / "south.gpkg", driver="GPKG")
+    assert vm.validate_and_set_boundary(tmp_path / "south.gpkg")
+    assert vm.project["catchment"]["mean_elev_m"] < before
+    assert "outlet_latitude" not in vm.project["catchment"]

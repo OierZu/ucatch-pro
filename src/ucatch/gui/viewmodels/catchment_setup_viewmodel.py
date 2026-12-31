@@ -143,6 +143,11 @@ class CatchmentSetupViewModel(QObject):
                 raise ValueError("Create or open a project first.")
 
             information = validate_boundary(file_path)
+            terrain = {}
+            if dem_path := self.project["inputs"].get("dem"):
+                from ucatch.gis.terrain import terrain_summary
+
+                terrain = terrain_summary(dem_path, file_path)
 
             self.project["inputs"]["boundary"] = information["path"]
             self.project.setdefault("spatial_metadata", {})
@@ -152,6 +157,9 @@ class CatchmentSetupViewModel(QObject):
             self.project["catchment"]["area_km2"] = float(
                 information["area_km2"]
             )
+            for key in ("mean_elev_m", "mean_slope_pct", "outlet_latitude"):
+                self.project["catchment"].pop(key, None)  # they belong to the previous outline
+            self.project["catchment"].update(terrain)
 
             self.status_changed.emit(
                 "success",
