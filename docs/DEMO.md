@@ -43,4 +43,4 @@ takes over an hour, so it runs from a script and the app shows the stored result
 Area, elevation, slope and latitude go on to *Simulation & Results*. Curve number and forest fraction still have to
 be typed. To show it live, run `python scripts/get_dem.py camelses_2104` beforehand, load
 `data/raw/dem/camelses_2104.tif` and type the outlet, 42.6109 and -5.0394. It takes a few seconds and gives 422 km².
-CAMELS-ES says 454, because its outline comes from a coarser map.
+CAMELS-ES says 454, 7 % more.
