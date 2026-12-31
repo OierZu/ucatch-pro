@@ -274,11 +274,11 @@ class DemMapWidget(QWidget):
                 "Flow Accumulation + Rivers"
             )
 
-        self.layer_selector.setCurrentText("DEM")
+        self.layer_selector.setCurrentIndex(self.layer_selector.count() - 1)  # the most complete one
         self.layer_selector.blockSignals(False)
 
-        self.current_layer = "DEM"
-        self.display_layer("DEM")
+        self.current_layer = self.layer_selector.currentText()
+        self.display_layer(self.current_layer)
 
     def set_layer(self, layer_name):
         """Change the displayed raster layer."""
