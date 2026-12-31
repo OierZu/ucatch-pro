@@ -36,9 +36,9 @@ et al., 2024, HESS 28:4219). Prefer Hargreaves PET from temperature (`hydro/pet.
 
 ## 2. Phases
 
-**Where we are (31 Dec):** phases 1 and 2 are finished, and so are 3.1 to 3.3. The poster (3.4) is laid out and
-waits for the second author and the print size. The code of 3.5 is frozen, except for bugs that show up while
-rehearsing. The `v1.0` tag goes on once the poster has both names.
+**Where we are (31 Dec):** phases 1 and 2 are finished, and so are 3.1 to 3.3. The poster (3.4) is
+finished in A2, and only the print size is still to be agreed with the lecturer. The code is frozen as version 1.0
+(3.5). From here on we rehearse and fix what breaks.
 
 From the stretch list, the eight modules of the app work and Catchment Setup delineates a catchment from a DEM.
 We checked it with real terrain (`docs/DATA.md`).
