@@ -1,5 +1,10 @@
+from pathlib import Path
+
 from ucatch.services import setup_check
 from ucatch.services.setup_check import check_files, compare
+from ucatch.services.simulation_service import DEFAULT_EXPERIMENT
+
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def by_name(checks):
@@ -12,6 +17,16 @@ def test_empty_folder_says_what_is_missing(tmp_path):
     assert "exp03_tuned_metrics.csv" in checks["Published results"].detail
     assert "docs/DATA.md" in checks["Catchment outlines"].detail
     assert "build_dataset.py" in checks["Dataset"].detail
+
+
+def test_fresh_clone_without_the_dataset_says_how_to_build_it(tmp_path):
+    for name in (DEFAULT_EXPERIMENT, "config/default.yaml"):
+        copy = tmp_path / name
+        copy.parent.mkdir(parents=True)
+        copy.write_bytes((ROOT / name).read_bytes())
+    dataset = by_name(check_files(tmp_path))["Dataset"]
+    assert not dataset.ok
+    assert "build_dataset.py" in dataset.detail
 
 
 def fail_to_import(error):

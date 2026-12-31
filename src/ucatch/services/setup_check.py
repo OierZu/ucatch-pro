@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from ucatch.core.exceptions import DataValidationError
 from ucatch.core.windows_dll import prefer_system_icu
 from ucatch.services.simulation_service import DEFAULT_EXPERIMENT, DEFAULT_MODELS, SimulationService
 from ucatch.services.workspace_service import IMPORTANCE_TABLE, RESULT_TABLES
@@ -53,7 +54,7 @@ def _check_package(name: str, module: str, extra: str) -> Check:
 def _check_dataset(root: Path) -> Check:
     try:
         service = SimulationService.from_experiment(root)
-    except FileNotFoundError:
+    except (FileNotFoundError, DataValidationError):
         return Check("Dataset", False, "Run scripts/build_dataset.py, see docs/DATA.md")
     speed = "donors calibrated" if service.has_stored_calibrations else \
         "the first simulation will take about a minute"
