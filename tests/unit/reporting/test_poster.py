@@ -57,6 +57,12 @@ def test_poster_stays_short(text: str) -> None:
     assert len(text.split()) < 250
 
 
+def test_nothing_is_left_open() -> None:
+    """Text inside class="todo" is printed in yellow."""
+    body = (ROOT / "reports/poster/poster.html").read_text(encoding="utf-8").split("<body>")[1]
+    assert "todo" not in body
+
+
 def test_table_of_the_readme(metrics: pd.DataFrame) -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8").replace("*", "")
     printed = re.findall(r"^\| .+ \| (0\.\d\d) \| (0\.\d\d) \|$", readme, flags=re.MULTILINE)
