@@ -18,7 +18,7 @@ jobs:
         with: {python-version: "3.11"}
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3  # Qt
-      - run: pip install -e ".[gui,dev]"
+      - run: pip install -e ".[gui,gis,dev]"
       - run: ruff check .
       - run: lint-imports
-      - run: pytest -m "not slow and not gis"
+      - run: pytest -m "not slow"
