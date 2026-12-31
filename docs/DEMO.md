@@ -39,4 +39,6 @@ Forest (exp03). With 48 catchments those differences are not significant.
 **Can it train models from the interface?** Each simulation trains its models on the donors. The full comparison
 takes over an hour, so it runs from a script and the app shows the stored results.
 
-**What about a DEM?** Catchment Setup checks the file. It does not delineate the catchment yet.
+**What about a DEM?** Catchment Setup loads it, and a click on the river outlet gives the
+catchment, its area and its river network. The area goes on to *Simulation & Results*. The other descriptors
+still have to be typed. If you want to show it live, try your DEM on the laptop first.

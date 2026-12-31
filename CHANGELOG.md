@@ -13,4 +13,6 @@ First complete version, the one we present.
 - A2 poster in `reports/poster`.
 - `ucatch --check`, to know if a computer is ready for the demo.
 
-Not included: LSTM, DEM delineation, drainage networks, and downloads from CHIRPS, ERA5 or NASA POWER.
+- Delineation of a catchment and its river network from a DEM, with a click on the outlet, in *Catchment Setup*.
+
+Not included: LSTM, and downloads from CHIRPS, ERA5 or NASA POWER.
