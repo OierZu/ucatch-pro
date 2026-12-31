@@ -10,6 +10,20 @@
 
 `ucatch --check` tells you which of these are missing.
 
+## Starting from a DEM
+
+![Catchment Setup with the river network of Villaverde](images/setup.png)
+
+In *Catchment Setup*, write a name, press *Create* and load a DEM in GeoTIFF. `docs/DATA.md` says how to download
+one. Click where the river leaves the catchment and delineate. The click moves to the main channel if there is one
+within 100 m, so it does not have to be exact.
+
+You get the outline, the rivers and four values that go straight to *Simulation & Results*: area, mean elevation,
+mean slope and latitude. Curve number and forest fraction still have to be typed.
+
+If the area looks far too small, the click fell on a side stream. *Flow Accumulation* shows the channels better
+than the elevation does.
+
 ## Simulating a catchment
 
 Open *Simulation & Results*. There are two kinds of target:
