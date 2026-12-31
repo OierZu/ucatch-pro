@@ -444,8 +444,8 @@ def _extract_river_network(
                 best_length = length
                 best_difference = difference
 
-            if difference <= max(0.01, target_length_km * 0.005):
-                break
+            if length >= target_length_km:
+                break  # lower thresholds only add more streams
 
         except Exception as exc:
             last_error = exc
