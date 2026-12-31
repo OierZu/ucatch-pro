@@ -43,7 +43,7 @@ class DemMapWidget(QWidget):
 
         self.colorbar = None
 
-        self.figure = Figure()
+        self.figure = Figure(layout="constrained")
         self.canvas = FigureCanvasQTAgg(self.figure)
         self.ax = self.figure.add_subplot(111)
 
@@ -371,9 +371,10 @@ class DemMapWidget(QWidget):
 
                 extent = plotting_extent(src)
 
-            self.clear_outlet()
-            self.clear_colorbar()
-            self.ax.clear()
+            # The colour bar shrinks the axes a bit more each time, so start from an empty figure.
+            self.outlet_marker = self.outlet_label = self.colorbar = None
+            self.figure.clear()
+            self.ax = self.figure.add_subplot(111)
 
             if layer_name in (
                 "Flow Accumulation",
@@ -416,7 +417,6 @@ class DemMapWidget(QWidget):
 
             self._redraw_outlet()
 
-            self.figure.tight_layout()
             self.canvas.draw_idle()
 
         except Exception as exc:
