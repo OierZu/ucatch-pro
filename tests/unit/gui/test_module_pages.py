@@ -52,3 +52,6 @@ def test_simulation_follows_the_project(window):
     assert results._fields["area_km2"].value() == 70
     assert results._fields["mean_elev_m"].value() == 800
     assert results._latitude.value() == 42.5
+    results._held_out.setChecked(True)
+    results._new.setChecked(True)  # back from a gauged catchment
+    assert results._fields["mean_elev_m"].value() == 800

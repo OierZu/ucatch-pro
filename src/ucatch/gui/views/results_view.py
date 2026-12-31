@@ -224,6 +224,10 @@ class ResultsView(QWidget):
         self._project = (project["project_name"], catchment)
         self._new.setChecked(True)
         self._name.setText(project["project_name"])
+        self._fill_from_project()
+
+    def _fill_from_project(self) -> None:
+        catchment = self._project[1] if self._project else {}
         for key in ("area_km2", "mean_elev_m", "mean_slope_pct"):
             if catchment.get(key) is not None:
                 self._fields[key].setValue(catchment[key])
@@ -280,6 +284,7 @@ class ResultsView(QWidget):
         else:  # do not leave another catchment's values behind
             for key, (*_, default) in DESCRIPTOR_FIELDS.items():
                 self._fields[key].setValue(default)
+            self._fill_from_project()
             self._show_message("info", self._new_catchment_hint())
 
     # --- ViewModel signals --------------------------------------------------------------------
