@@ -424,6 +424,7 @@ class DemMapWidget(QWidget):
                 ax=self.ax,
                 fraction=0.035,
                 pad=0.03,
+                aspect=45,
                 label=scale_label,
             )
 
