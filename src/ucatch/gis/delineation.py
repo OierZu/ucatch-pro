@@ -15,6 +15,9 @@ from rasterio.features import shapes
 from rasterio.transform import rowcol, xy
 from shapely.geometry import shape
 
+if not hasattr(np, "in1d"):  # removed from recent numpy, still called by pysheds 0.5
+    np.in1d = np.isin
+
 DEFAULT_D8 = (64, 128, 1, 2, 4, 8, 16, 32)
 SNAP_DISTANCE_METRES = 100.0
 DEFAULT_RIVER_THRESHOLD = 1000
