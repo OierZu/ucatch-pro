@@ -108,6 +108,9 @@ class CatchmentSetupViewModel(QObject):
             "target_river_length_km",
             "actual_river_length_km",
             "maximum_strahler_order",
+            "mean_elev_m",
+            "mean_slope_pct",
+            "outlet_latitude",
         ):
             catchment.pop(key, None)
 
@@ -185,6 +188,7 @@ class CatchmentSetupViewModel(QObject):
 
             try:  # the app has to open without the GIS packages
                 from ucatch.gis.delineation import delineate_catchment
+                from ucatch.gis.terrain import terrain_summary
             except ImportError as exc:
                 raise GISUnavailableError(
                     'Delineation needs the GIS packages: pip install -e ".[gis]"'
@@ -259,6 +263,12 @@ class CatchmentSetupViewModel(QObject):
             )
             catchment["maximum_strahler_order"] = (
                 maximum_strahler_order
+            )
+            catchment["outlet_latitude"] = information[
+                "snapped_outlet_latitude"
+            ]
+            catchment.update(
+                terrain_summary(dem_path, inputs["boundary"])
             )
 
             self.status_changed.emit(
