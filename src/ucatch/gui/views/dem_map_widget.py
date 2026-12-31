@@ -44,7 +44,7 @@ class DemMapWidget(QWidget):
 
         self.colorbar = None
 
-        self.figure = Figure(layout="constrained")
+        self.figure = Figure(layout="compressed")
         self.canvas = FigureCanvasQTAgg(self.figure)
         self.ax = self.figure.add_subplot(111)
 
