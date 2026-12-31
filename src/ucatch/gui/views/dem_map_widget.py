@@ -49,6 +49,7 @@ class DemMapWidget(QWidget):
         self.ax = self.figure.add_subplot(111)
 
         self.layer_selector = QComboBox()
+        self.layer_selector.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         self.layer_selector.addItem("DEM")
         self.layer_selector.currentTextChanged.connect(
             self.set_layer
