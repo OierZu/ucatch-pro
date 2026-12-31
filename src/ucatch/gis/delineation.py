@@ -119,8 +119,8 @@ def _snap_outlet(
     ).transform(snapped_x, snapped_y)
 
     return {
-        "x": float(snapped_x),
-        "y": float(snapped_y),
+        "row": int(snapped_row),
+        "col": int(snapped_col),
         "latitude": float(snapped_lat),
         "longitude": float(snapped_lon),
         "distance_metres": float(distance),
@@ -560,11 +560,11 @@ def delineate_catchment(
         )
 
         catchment = grid.catchment(
-            x=snapped["x"],
-            y=snapped["y"],
+            x=snapped["col"],  # by index: rounding the coordinates can pick the cell next to the river
+            y=snapped["row"],
             fdir=flow_direction,
             dirmap=dirmap,
-            xytype="coordinate",
+            xytype="index",
         )
 
         catchment_array = np.asarray(catchment).astype(bool)
