@@ -22,7 +22,9 @@ class DataFrameModel(QAbstractTableModel):
     def data(self, index: QModelIndex, role: int = Qt.DisplayRole) -> Any:
         if role == Qt.DisplayRole:
             value = self._df.iat[index.row(), index.column()]
-            return f"{value:.3f}" if isinstance(value, float) else str(value)
+            if isinstance(value, float):
+                return "" if value != value else f"{value:.3f}"
+            return str(value)
         return None
 
     def headerData(self, section: int, orientation: Qt.Orientation,  # noqa: N802

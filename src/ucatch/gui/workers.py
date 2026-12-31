@@ -1,4 +1,4 @@
-"""Runs long services (training, delineation) off the GUI thread."""
+"""Runs long services (training, calibration) off the GUI thread."""
 
 from __future__ import annotations
 

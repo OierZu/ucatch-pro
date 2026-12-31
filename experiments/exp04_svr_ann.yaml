@@ -1,0 +1,21 @@
+# SVR and neural network under the same protocol as exp03. Read both tables together.
+name: exp04_svr_ann
+dataset: data/processed/dataset_v1.parquet
+catchments: data/catchments.csv
+models: [svr, ann]
+validation:
+  scheme: loco_temporal
+  # Hydrological years. Forcings start in October 1990, so the first year is left as warm-up.
+  train_period: ["1991-10-01", "2010-09-30"]
+  test_period: ["2010-10-01", "2020-09-30"]
+features:
+  dynamic: [precip_mm, tmean_c, pet_mm, precip_3d, precip_7d, precip_30d, precip_90d, precip_365d,
+            tmean_c_30d, pet_mm_30d]
+  static: [area_km2, mean_elev_m, mean_slope_pct, cn_mean, forest_frac, aridity_index]
+# Both train on a random sample of the days (8,000 for SVR, 60,000 for the network), see ml/models.
+# The grid comes from a quick look at 1991-2010; the choice is made again inside every fold.
+tuning:
+  svr:
+    grid: {C: [1.0, 10.0]}
+  ann:
+    grid: {sqrt_target: [true, false], alpha: [0.01, 1.0, 10.0]}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- A2 portrait. Edit the text here and run scripts/make_poster.py to get the PDF.
+     Anything inside class="todo" is still open and is printed in yellow. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>U-CATCH PRO poster</title>
+<link rel="stylesheet" href="poster.css">
+</head>
+<body>
+
+<header>
+  <p class="product">U-CATCH PRO</p>
+  <h1>How much water flows in a river that nobody measures?</h1>
+  <p class="authors">Oier Zuñiga Tapia and <span class="todo">[second author]</span> · Artificial Intelligence, IPCA</p>
+  <p class="legend"><span class="measured">measured</span><span class="simulated">simulated without the gauge</span></p>
+  <img src="figures/hydrograph.svg" alt="Measured and simulated flow in Villaverde de Arcayos">
+</header>
+
+<main>
+  <p class="intro">Most rivers have no gauge. Our application estimates their daily flow from the weather and the
+    land, and <b>warns you when not to trust the answer</b>.</p>
+
+  <section class="steps">
+    <div>
+      <h3>Similar rivers</h3>
+      <p>Ten catchments with a gauge lend what they know.</p>
+    </div>
+    <div>
+      <h3>Physics and AI</h3>
+      <p>A physical model and Random Forest work together: the hybrid.</p>
+    </div>
+    <div class="warning">
+      <h3>Flow and warning</h3>
+      <p>Too different or too dry? The application says so.</p>
+    </div>
+  </section>
+
+  <figure class="app">
+    <img src="figures/F2_app.png" alt="The application warning about the Batea catchment">
+    <figcaption>
+      <h2>The application</h2>
+      <p>Choose a catchment or describe your own.</p>
+      <p>Compare several models at once.</p>
+      <p>Export the result, with its warning.</p>
+    </figcaption>
+  </figure>
+
+  <section class="results">
+    <div>
+      <h2>No model wins</h2>
+      <img src="figures/models.svg" alt="Boxplots of KGE for the seven models">
+      <p>We hid 48 catchments, one at a time. A physical model with five parameters gets as far as machine
+        learning.</p>
+    </div>
+    <div>
+      <h2>Dry rivers are the hard ones</h2>
+      <img src="figures/dryness.svg" alt="KGE of the hybrid in dry catchments and in the other ones">
+      <p><b class="alert">7 of 17</b> dry catchments fail, and only 1 of the other 31. The warning catches 4 of
+        those 8.</p>
+    </div>
+  </section>
+  <p class="note">KGE: 1 is a perfect simulation, below 0 is a failure. Dry: less than 20&nbsp;% of the rain reaches the
+    river. The axes stop at −1.
+    Duero and Ebro, 2010-2020.</p>
+</main>
+
+<footer>
+  <p class="message">Before trusting an estimate, look at how dry the river is.</p>
+  <p class="sources">Data: CAMELS-ES (Casado Rodríguez, 2025) and Caravan (Kratzert et al., 2023). KGE: Gupta et al.
+    (2009).</p>
+</footer>
+
+</body>
+</html>

@@ -9,6 +9,7 @@ _BUILDERS: dict[str, str] = {
     "random_forest": "ucatch.ml.models.random_forest",
     "xgboost": "ucatch.ml.models.xgboost_model",
     "svr": "ucatch.ml.models.svr",
+    "ann": "ucatch.ml.models.ann",
 }
 
 

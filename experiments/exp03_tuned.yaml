@@ -1,0 +1,25 @@
+# exp02 with RF and XGBoost tuned inside every fold (nested GroupKFold over the training catchments).
+name: exp03_tuned
+dataset: data/processed/dataset_v1.parquet
+catchments: data/catchments.csv
+models: [scs_cn_continuous, random_forest, xgboost, hybrid_continuous_rf, hybrid_continuous_xgb]
+validation:
+  scheme: loco_temporal
+  # Hydrological years. Forcings start in October 1990, so the first year is left as warm-up.
+  train_period: ["1991-10-01", "2010-09-30"]
+  test_period: ["2010-10-01", "2020-09-30"]
+features:
+  dynamic: [precip_mm, tmean_c, pet_mm, precip_3d, precip_7d, precip_30d, precip_90d, precip_365d,
+            tmean_c_30d, pet_mm_30d]
+  static: [area_km2, mean_elev_m, mean_slope_pct, cn_mean, forest_frac, aridity_index]
+model_params:
+  random_forest: {n_estimators: 100, max_samples: 0.1}
+# The grid was written before running anything. Candidates are ranked by the median KGE of catchments
+# they were not trained on.
+tuning:
+  random_forest:
+    grid: {min_samples_leaf: [5, 20, 60], max_features: [0.3, 0.6]}
+    search_params: {n_estimators: 30}  # enough to rank the candidates; the final fit uses 100
+  xgboost:
+    grid: {max_depth: [3, 4, 6], min_child_weight: [1, 50]}
+    day_step: 3

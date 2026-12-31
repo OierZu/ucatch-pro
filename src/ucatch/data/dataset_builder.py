@@ -57,3 +57,9 @@ def load_benchmark(path: Path) -> dict[str, pd.Series]:
     if BENCHMARK_COLUMN not in series:
         return {}
     return {cid: group[BENCHMARK_COLUMN] for cid, group in series.groupby("catchment_id")}
+
+
+def load_nested(path: Path) -> dict[str, set[str]]:
+    """Catchments that share area with each one, from the `nested_with` column of catchments.csv."""
+    column = pd.read_csv(path, index_col="catchment_id")["nested_with"].dropna()
+    return {cid: set(ids.split(";")) for cid, ids in column.items()}
