@@ -131,8 +131,8 @@ class CatchmentSetupView(QWidget):
 
         heading = QLabel("CATCHMENT SETUP")
         heading.setStyleSheet(f"""
-            background-color: {navy};
-            color: white;
+            background-color: #B8D5F5;
+            color: #17365D;
             font-size: 19pt;
             font-weight: bold;
             padding: 12px;
@@ -280,8 +280,8 @@ class CatchmentSetupView(QWidget):
 
         map_heading = QLabel("INTERACTIVE CATCHMENT MAP")
         map_heading.setStyleSheet(f"""
-            background-color: {navy};
-            color: white;
+            background-color: #B8D5F5;
+            color: #17365D;
             font-size: 12pt;
             font-weight: bold;
             padding: 10px;
