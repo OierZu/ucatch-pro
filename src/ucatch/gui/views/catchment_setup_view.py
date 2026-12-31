@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QFrame,
     QGroupBox,
+    QHBoxLayout,
     QLabel,
     QLineEdit,
     QMessageBox,
@@ -100,6 +101,9 @@ class CatchmentSetupView(QWidget):
         """)
 
         # Catchment information
+        self.name_input = QLineEdit()
+        self.name_input.setPlaceholderText("Enter catchment name")
+
         self.area_input = QDoubleSpinBox()
         self.area_input.setRange(0, 100000000)
         self.area_input.setDecimals(2)
@@ -120,7 +124,7 @@ class CatchmentSetupView(QWidget):
         self.boundary_info.setWordWrap(True)
 
         self.status = QLabel(
-            "Open or create a project from the Dashboard."
+            "Create a project or open one."
         )
         self.status.setWordWrap(True)
 
@@ -135,7 +139,19 @@ class CatchmentSetupView(QWidget):
 
         details = QGroupBox("Catchment Information")
         details_form = QFormLayout(details)
+        details_form.addRow("Project name:", self.name_input)
         details_form.addRow("Catchment area:", self.area_input)
+
+        project_buttons = QHBoxLayout()
+        for text, action in (
+            ("Create", self.create_project),
+            ("Open...", self.open_project),
+            ("Save...", self.save_project),
+        ):
+            button = QPushButton(text)
+            button.clicked.connect(action)
+            project_buttons.addWidget(button)
+        details_form.addRow("Project:", project_buttons)
 
         # Spatial data
         spatial = QGroupBox("Spatial Data")
@@ -337,6 +353,34 @@ class CatchmentSetupView(QWidget):
 
         return float(selected.replace(" km", ""))
 
+    # Project
+
+    def create_project(self):
+        area = self.area_input.value() or None
+        if not self._vm.create_project(self.name_input.text(), area):
+            QMessageBox.warning(self, "U-CATCH PRO", self.status.text())
+            return
+        self.populate_project(self._vm.project)
+        self.map_widget.show_empty_map()
+
+    def save_project(self):
+        if self._vm.project is None:
+            QMessageBox.warning(self, "U-CATCH PRO", "Create a project or open one first.")
+            return
+
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Save Catchment Project", "", "U-CATCH Project (*.ucp)"
+        )
+        if path:
+            self._vm.save(path if path.lower().endswith(".ucp") else f"{path}.ucp")
+
+    def open_project(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Open Catchment Project", "", "U-CATCH Project (*.ucp)"
+        )
+        if path:
+            self._vm.open(path)
+
     # DEM and boundary functions
 
     def select_dem(self):
@@ -344,7 +388,7 @@ class CatchmentSetupView(QWidget):
             QMessageBox.warning(
                 self,
                 "U-CATCH PRO",
-                "Open or create a project from the Dashboard first.",
+                "Create a project or open one first.",
             )
             return
 
@@ -406,7 +450,7 @@ class CatchmentSetupView(QWidget):
             QMessageBox.warning(
                 self,
                 "U-CATCH PRO",
-                "Open or create a project from the Dashboard first.",
+                "Create a project or open one first.",
             )
             return
 
@@ -456,7 +500,7 @@ class CatchmentSetupView(QWidget):
             QMessageBox.warning(
                 self,
                 "U-CATCH PRO",
-                "Open or create a project from the Dashboard first.",
+                "Create a project or open one first.",
             )
             return
 
@@ -489,7 +533,7 @@ class CatchmentSetupView(QWidget):
             QMessageBox.warning(
                 self,
                 "U-CATCH PRO",
-                "Open or create a project from the Dashboard first.",
+                "Create a project or open one first.",
             )
             return
 
@@ -724,6 +768,7 @@ class CatchmentSetupView(QWidget):
     # Project display and status
 
     def populate_project(self, project):
+        self.name_input.setText(project["project_name"])
         area = project.get("catchment", {}).get("area_km2")
 
         if area is not None:
