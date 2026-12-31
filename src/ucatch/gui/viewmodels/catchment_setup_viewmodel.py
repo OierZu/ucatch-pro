@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, Signal
 
-from ucatch.gis.delineation import delineate_catchment
+from ucatch.core.exceptions import GISUnavailableError
 from ucatch.gis.io_raster import validate_dem
 from ucatch.gis.io_vector import validate_boundary
 from ucatch.project.project_file import (
@@ -182,6 +182,13 @@ class CatchmentSetupViewModel(QObject):
                 raise ValueError(
                     "Target river network length must be greater than zero."
                 )
+
+            try:  # the app has to open without the GIS packages
+                from ucatch.gis.delineation import delineate_catchment
+            except ImportError as exc:
+                raise GISUnavailableError(
+                    'Delineation needs the GIS packages: pip install -e ".[gis]"'
+                ) from exc
 
             information = delineate_catchment(
                 dem_path=dem_path,

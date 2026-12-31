@@ -1,4 +1,7 @@
-"""DEM-based catchment delineation and river-network extraction."""
+"""DEM-based catchment delineation and river-network extraction.
+
+Needs the GIS packages: import this module only when a catchment is going to be delineated.
+"""
 
 from collections import deque
 from pathlib import Path

@@ -1,14 +1,14 @@
 
-"""Interactive map widget for DEM and hydrological raster layers."""
+"""Interactive map widget for DEM and hydrological raster layers.
+
+The GIS packages are imported when a layer is loaded, so the app opens without them.
+"""
 
 from pathlib import Path
 
-import geopandas as gpd
 import numpy as np
-import rasterio
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
-from pyproj import Transformer
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QComboBox,
@@ -17,8 +17,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from rasterio.enums import Resampling
-from rasterio.plot import plotting_extent
 
 
 class DemMapWidget(QWidget):
@@ -113,6 +111,9 @@ class DemMapWidget(QWidget):
 
     def load_dem(self, dem_path):
         """Load the DEM and reset previously derived layers."""
+        import rasterio
+        from pyproj import Transformer
+
         try:
             with rasterio.open(dem_path) as src:
                 if src.crs is None:
@@ -154,6 +155,8 @@ class DemMapWidget(QWidget):
 
     def _validate_derived_raster(self, raster_path):
         """Check that a derived raster matches the DEM grid."""
+        import rasterio
+
         if not self.dem_path:
             raise ValueError(
                 "Load a DEM before derived raster layers."
@@ -185,6 +188,8 @@ class DemMapWidget(QWidget):
 
     def _validate_vector(self, vector_path):
         """Validate a vector layer and align it with the DEM CRS."""
+        import geopandas as gpd
+
         if not vector_path:
             return None
 
@@ -311,6 +316,10 @@ class DemMapWidget(QWidget):
 
     def display_layer(self, layer_name):
         """Read and draw the selected raster and optional vector overlays."""
+        import rasterio
+        from rasterio.enums import Resampling
+        from rasterio.plot import plotting_extent
+
 
         if layer_name == "DEM":
             raster_path = self.dem_path
