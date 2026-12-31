@@ -530,7 +530,7 @@ def delineate_catchment(
 
             dem = src.read(1, masked=True)
 
-            if dem.mask[row, col]:
+            if np.ma.getmaskarray(dem)[row, col]:  # DEMs without NoData have no mask array
                 raise ValueError(
                     "Outlet falls on a NoData pixel. Select another point."
                 )
